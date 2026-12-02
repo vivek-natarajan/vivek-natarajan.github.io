@@ -1,0 +1,95 @@
+/* VK's site: a wall, and windows in it.
+   The wall is one flat blue. A project is a window cut into it: the project's real page, running. The site's own
+   type and colour stay quiet, so the window is the loud thing. A project keeps its own look inside its window.
+   One typeface (Bricolage Grotesque, SIL Open Font License, fonts/OFL.txt), served from this site. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/bricolage-grotesque.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --wall: #2440E6;        /* the wall */
+  --chalk: #FFFFFF;       /* words on the wall: 7:1 */
+  --dim: #C9D2FF;         /* quieter words: 4.8:1 */
+  --shade: #0C1C8C;       /* a window's shadow: the wall, darker. Hard, never blurred */
+  --paper: #FFFFFF;       /* behind a window while its page loads */
+  --drop: 12px;
+  --face: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --wall: #0F1B66; --dim: #AEB9F5; --shade: #050A30; --paper: #0F0F0F; }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--wall); color: var(--chalk); font: 400 1.125rem/1.5 var(--face); font-optical-sizing: auto; }
+a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .22em; }
+:focus-visible { outline: 3px solid var(--chalk); outline-offset: 4px; }
+.page { max-width: 84rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3.5rem); padding-bottom: clamp(4rem, 10vw, 8rem); }
+
+/* The line at the top: whose site this is, and where you are in it. */
+.bar { display: flex; align-items: baseline; gap: .55rem; font-size: 1.125rem; }
+.bar .mark { font-weight: 800; letter-spacing: .02em; text-decoration: none; }
+.bar .mark:hover { text-decoration: underline; }
+.bar .sep, .bar .here { color: var(--dim); }
+
+/* The one big line of a page. */
+.big { margin: clamp(2.5rem, 8vw, 6.5rem) 0 0; font-size: clamp(4.2rem, 17vw, 13.5rem); font-weight: 800; line-height: .82; letter-spacing: -.028em; }      /* tight, and no two letters touch */
+.big.name { font-size: clamp(3.4rem, 12.5vw, 9.5rem); }
+.say { margin: clamp(1.4rem, 3.2vw, 2.4rem) 0 0; max-width: 36rem; font-size: clamp(1.15rem, 2.1vw, 1.5rem); line-height: 1.3; }
+/* Short lines, one thought each. A line that wraps on a phone still reads as one line: the next one starts lower. */
+.line { display: block; }
+.line + .line { margin-top: .32em; }
+
+/* A window: a project's real page. It sits on the wall with a hard shadow. */
+.window { background: var(--paper); box-shadow: var(--drop) var(--drop) 0 var(--shade); }
+
+/* Home: each project is a miniature of its running page, with a label beside it, as beside a work on a wall.
+   The miniature is a picture you press to open the project: it takes no clicks itself. */
+.works { list-style: none; margin: clamp(3rem, 8vw, 6rem) 0 0; padding: 0; display: grid; gap: clamp(3.5rem, 9vw, 7rem); }
+.work { position: relative; display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(13rem, 1fr); gap: clamp(1.4rem, 3.2vw, 2.8rem); align-items: end; }
+.mini { position: relative; aspect-ratio: 16 / 10; overflow: hidden; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.mini iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; transform: scale(var(--k, .5)); pointer-events: none; }
+.work:hover .mini, .work:focus-within .mini { transform: translate(-4px, -4px); box-shadow: calc(var(--drop) + 4px) calc(var(--drop) + 4px) 0 var(--shade); }
+.label h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; }
+.label .open { text-decoration: none; }
+.label .open::after { content: ""; position: absolute; inset: 0; }      /* the whole card opens the project */
+.label .open:focus-visible { outline: 0; }
+.work:has(.open:focus-visible) .mini { outline: 3px solid var(--chalk); outline-offset: 4px; }
+.label p { margin: .55rem 0 0; line-height: 1.35; }
+.label .facts { color: var(--dim); font-size: .95rem; }
+.label .go { margin-top: 1.1rem; font-weight: 700; }
+.work:hover .go { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .22em; }
+
+/* A project's page: its window at full size, working. */
+.stage { margin: clamp(2.2rem, 6vw, 4.5rem) 0 0; }
+.stage .live { display: block; width: 100%; height: min(44rem, 78vh); border: 0; }
+.stage figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2.5rem; margin-top: calc(var(--drop) + 1.1rem); }
+.stage figcaption p { margin: 0; max-width: 40rem; line-height: 1.4; }
+.stage .side { color: var(--dim); text-align: right; }
+.stage .side a { width: fit-content; margin-left: auto; color: var(--chalk); font-weight: 700; white-space: nowrap; }
+
+/* What the project is, in rows: a small name at the left, the words at the right. */
+.rows { margin: clamp(3.5rem, 9vw, 7rem) 0 0; max-width: 62rem; display: grid; gap: clamp(2rem, 4vw, 3rem); }
+.row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .6rem 2rem; }
+.row h2 { margin: .35rem 0 0; font-size: .85rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+.row p { margin: 0 0 .7rem; font-size: clamp(1.1rem, 1.8vw, 1.35rem); line-height: 1.38; }
+.row p:last-child { margin-bottom: 0; }
+
+@media (max-width: 46rem) {
+  :root { --drop: 8px; }
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .stage .side { text-align: left; }
+  .stage .side a { margin-left: 0; }
+  .stage .live { height: 80vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini { transition: none; }
+}

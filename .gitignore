@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+
+# Left behind by browser checks.
+.playwright-mcp/

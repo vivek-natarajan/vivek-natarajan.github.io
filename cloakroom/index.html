@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>cloakroom - VK</title>
+<meta name="description" content="cloakroom: one safe place for keys and passwords on a Mac. Try the real page here, with made-up accounts.">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <a class="mark" href="../">VK</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="here">cloakroom</span>
+  </header>
+  <main>
+    <h1 class="big name">cloakroom</h1>
+    <p class="say"><span class="line">one safe place for my keys and passwords</span><span class="line">they were in notes before - hard to maintain</span></p>
+
+    <figure class="stage">
+      <iframe class="window live" src="live/" title="cloakroom, running with made-up accounts"></iframe>
+      <figcaption>
+        <p><span class="line">this is the real page running in your browser, not a screenshot</span><span class="line">the accounts are made up - nothing you type leaves this page</span></p>
+        <p class="side"><span class="line" data-updated="live.json"></span><a class="line" href="live/">open it on its own ↗</a></p>
+      </figcaption>
+    </figure>
+
+    <section class="rows" aria-label="About cloakroom">
+      <div class="row">
+        <h2>the idea</h2>
+        <div>
+          <p>at a cloakroom you hand in your coat and get a ticket</p>
+          <p>an AI agent gets the ticket - the name of a key</p>
+          <p>only you can collect the coat - the value, after Touch ID</p>
+        </div>
+      </div>
+      <div class="row">
+        <h2>what it does</h2>
+        <div>
+          <p>finds the keys and passwords buried in Apple Notes - on the Mac itself, nothing leaves it</p>
+          <p>encrypts each one with age, to a key kept in the Mac's Secure Enclave</p>
+          <p>shows them on one page that only that Mac can reach - Touch ID opens it</p>
+          <p>runs a program with the keys it needs - when an agent asks, a dialog shows what it wants and I approve with Touch ID</p>
+        </div>
+      </div>
+      <div class="row">
+        <h2>where it is</h2>
+        <div>
+          <p>runs on my Mac today</p>
+          <p>the code is not public yet</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

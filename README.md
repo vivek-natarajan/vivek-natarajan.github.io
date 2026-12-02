@@ -1,0 +1,55 @@
+# site
+
+VK's personal site: small tools VK builds. Each project runs on its own page, so a visitor tries the real thing.
+
+- **Home** (`index.html`): one entry per project. The entry is a miniature of the project's real page, running, with a label beside it.
+- **A project** (`cloakroom/index.html`): the project's page at full size, working, and a few lines about it.
+- **A live preview** (`cloakroom/live/`): the project's own repository builds this folder and pushes it here. This site does not edit it. `cloakroom/live.json` holds the day the preview last changed.
+
+## Run it
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1     # then open http://127.0.0.1:8000
+python3 -m unittest test_site                    # the checks
+```
+
+There is no build step. The pages are plain HTML with one stylesheet and one small script in `assets/`.
+
+The checks fail when a link goes nowhere, when a page loads a script, style, font, picture or frame from another server, or when the home page has no entry for a project folder.
+
+## How a preview updates itself
+
+```
+push to the project's repository (cloakroom, private)
+  → its workflow tests the preview and builds it: the page, its fonts and made-up accounts
+  → the workflow pushes only that folder to cloakroom/live/ here, and writes the day to cloakroom/live.json
+  → GitHub Pages publishes this repository again
+```
+
+The project's repository holds a deploy key that can write to this repository only. This repository holds no key to the project.
+
+## Add a project
+
+1. Make a folder with an `index.html`. Copy `cloakroom/index.html` and change the words.
+2. Add an entry for it to the list in `index.html`.
+3. In the project's own repository, add a build that makes a static folder, and a workflow that pushes it to `<project>/live/` here. In cloakroom these are `preview/` and `.github/workflows/preview.yml`.
+
+A project that cannot run without a server gets a film or pictures on its page. Do not build a page that pretends to work.
+
+## Design
+
+The site is a wall, and each project is a window in it. The wall is one flat blue with one typeface (Bricolage Grotesque, in `assets/fonts/`). A window shows the project's real page with a hard shadow. A project keeps its own look inside its window.
+
+The words are VK's, in short lines.
+
+**Mechanisms** (names from [Interface Lineage](https://interfacelineage.com)):
+
+- [Show the object](https://interfacelineage.com/show-the-object): a project page opens with the project itself, running. *Wrong when* the project has nothing true to show in a browser: then use a film.
+- [Embed by Reference](https://interfacelineage.com/embed-by-reference): the window is drawn from the project's own build and follows it. The caption says when it last changed, and a plain link sits beside the frame. *Wrong when* this site cannot vouch for the source: frame only VK's own projects.
+- [Defer to content](https://interfacelineage.com/defer-to-content): the wall and its type stay quiet around the window. *Wrong for* what a first visitor must know: the caption that says the accounts are made up stays in plain view.
+- [No theater](https://interfacelineage.com/no-theater): no pulsing "live" dot and no pretend Touch ID. The page says what the preview is and what it is not.
+- [Be consistent, not uniform](https://interfacelineage.com/be-consistent-not-uniform): the site does not copy a project's look. Things that act differently look different: the home miniature is a picture that opens the project and says "open it"; the window on the project page is the working page.
+
+## Status
+
+2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. 6 checks pass.
