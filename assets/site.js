@@ -1,5 +1,5 @@
-// Four small jobs. The pages work without this file: a miniature is then cut off, not scaled, no date shows, and a
-// note can run off the side of a narrow window.
+// Five small jobs. The pages work without this file: a miniature is then cut off, not scaled, no date shows, a
+// note can run off the side of a narrow window, and a project's small pieces are not shown.
 
 const told = file => fetch(file, { cache: "no-store" }).then(answer => (answer.ok ? answer.json() : null)).catch(() => null);
 const day = text => /^\d{4}-\d{2}-\d{2}$/.test(text || "")
@@ -70,3 +70,32 @@ document.addEventListener("keydown", key => {
   shut();
   terms.forEach(term => { if (term.matches(":hover, :focus-within")) term.classList.add("hush"); });
 });
+
+// 5. A project's own small pieces, around its window on the home page. The project lists them in
+//    live/components.json (id, name, says, path, width, height) and this page frames each one. Nothing about them is
+//    written in this site, so a piece the project adds or changes shows up here by itself.
+for (const parts of document.querySelectorAll("[data-parts]")) {
+  const list = parts.dataset.parts, folder = list.slice(0, list.lastIndexOf("/") + 1);
+  told(list).then(pieces => {
+    if (!Array.isArray(pieces)) return;
+    for (const piece of pieces) {
+      // Only a page inside the project's own folder, at a sane size.
+      if (!/^[\w/-]+\/index\.html$/.test(piece.path || "") || !(piece.width > 0 && piece.width <= 600) || !(piece.height > 0 && piece.height <= 400)) continue;
+      const part = document.createElement("div"), frame = document.createElement("iframe");
+      part.className = "part";
+      part.style.setProperty("--pw", piece.width);
+      part.style.setProperty("--ph", piece.height);
+      frame.src = folder + piece.path.replace(/index\.html$/, "");
+      frame.title = [piece.name, piece.says].filter(Boolean).join(": ");
+      frame.loading = "lazy";
+      frame.setAttribute("scrolling", "no");
+      part.append(frame);
+      parts.append(part);
+    }
+    // A piece is shown a little smaller than life, and smaller still where the window is narrower than the piece.
+    const fit = () => parts.querySelectorAll(".part").forEach(part =>
+      part.style.setProperty("--pk", Math.min(0.8, parts.clientWidth / part.style.getPropertyValue("--pw"))));
+    new ResizeObserver(fit).observe(parts);
+    fit();
+  });
+}

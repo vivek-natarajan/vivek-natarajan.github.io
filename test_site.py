@@ -127,6 +127,31 @@ class SiteTest(unittest.TestCase):
                 names.append(rule.group(1))
         self.assertEqual(len(names), len(set(names)), "two things travel under one name")
 
+    def test_a_card_shows_the_projects_own_pieces_around_its_window(self):
+        # VK, 3 Dec 2026: "unique components that we've built for example the vanish that happens on click, the lock
+        # animation. these can be shown as minified components floating around cloakroom preview".
+        # The project builds the pieces and lists them (live/components.json). This site only frames what is listed.
+        home, js = HOME.read_text(), (HERE / "assets" / "site.js").read_text()
+        self.assertIn("[data-parts]", js)
+        for name in PROJECTS:
+            card = re.search(rf'<li\b[^>]*data-project="{name}"[^>]*>(.*?)</li>', home, re.S).group(1)
+            place = re.search(rf'<div\b[^>]*data-parts="{name}/live/components\.json"[^>]*></div>', card)
+            self.assertIsNotNone(place, f"{name}: the card has no place for the project's pieces")
+            self.assertNotIn("<iframe", card[place.start():], "the pieces are framed from the project's list, not written here")
+            # After the label: the Tab key reaches the link that opens the project before any piece.
+            self.assertGreater(place.start(), card.index('class="label"'), name)
+            listed = HERE / name / "live" / "components.json"
+            if not listed.exists():
+                continue                                    # the project has published none yet: the place stays empty
+            pieces = json.loads(listed.read_text())
+            self.assertTrue(pieces)
+            for piece in pieces:
+                self.assertRegex(piece["path"], r"^[\w/-]+/index\.html$")
+                self.assertNotIn("..", piece["path"])
+                self.assertTrue((HERE / name / "live" / piece["path"]).is_file(), piece["path"])
+                self.assertTrue(piece["name"] and piece["says"], piece["id"])
+                self.assertTrue(0 < piece["width"] <= 600 and 0 < piece["height"] <= 400, piece["id"])
+
     def test_every_link_says_what_it_opens(self):
         # VK, 3 Dec 2026: "when someone hovers on it, you show a summary or a small description of what this is.
         # You can do it for every place where there's a hyperlink."
