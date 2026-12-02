@@ -5,6 +5,8 @@ VK's personal site: small tools VK builds. Each project runs on its own page, so
 - **Home** (`index.html`): one entry per project. The entry is a miniature of the project's real page, running, with a label beside it.
 - **A project** (`cloakroom/index.html`): the project's page at full size, working, and a few lines about it.
 - **A live preview** (`cloakroom/live/`): the project's own repository builds this folder and pushes it here. This site does not edit it. `cloakroom/live.json` holds the day the preview last changed.
+- **A download** (`cloakroom/download.json`): the project writes this file when it publishes something to download. It holds the version, date, size, checksum, the oldest macOS it runs on, and the link. The file to download is not in this folder: it is an asset of a release of this repository (`cloakroom-mac`), and a new one takes the place of the old one, so the link stays the same.
+- **The footer**: every page ends with one line that says who made it. No page has a name at the top; a project's page leads back to the home page by the site's name.
 
 ## Run it
 
@@ -15,7 +17,7 @@ python3 -m unittest test_site                    # the checks
 
 There is no build step. The pages are plain HTML with one stylesheet and one small script in `assets/`.
 
-The checks fail when a link goes nowhere, when a page loads a script, style, font, picture or frame from another server, or when the home page has no entry for a project folder.
+The checks fail when a link goes nowhere, when a page loads a script, style, font, picture or frame from another server, when the home page has no entry for a project folder, when a page has no footer, or when a project's page does not link to the download that its `download.json` names.
 
 ## How a preview updates itself
 
@@ -36,6 +38,8 @@ The project's repository holds a deploy key that can write to this repository on
 
 A project that cannot run without a server gets a film or pictures on its page. Do not build a page that pretends to work.
 
+A project with something to download publishes it from its own repository: the file as a release asset here, and its facts in `<project>/download.json`. In cloakroom this is `share/publish_app.sh`. The page says plainly what the file needs and what the visitor will be asked, also the steps a visitor would rather not have (for cloakroom: macOS blocks an app that is not signed with Apple).
+
 ## Design
 
 The site is a wall, and each project is a window in it. The wall is one flat blue with one typeface (Bricolage Grotesque, in `assets/fonts/`). A window shows the project's real page with a hard shadow. A project keeps its own look inside its window.
@@ -52,4 +56,4 @@ The words are VK's, in short lines.
 
 ## Status
 
-2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. 6 checks pass.
+2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. cloakroom for Mac can be downloaded from its page. 9 checks pass.
