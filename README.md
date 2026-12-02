@@ -6,7 +6,8 @@ VK's personal site: small tools VK builds. Each project runs on its own page, so
 - **A project** (`cloakroom/index.html`): the project's page at full size, working, and a few lines about it.
 - **A live preview** (`cloakroom/live/`): the project's own repository builds this folder and pushes it here. This site does not edit it. `cloakroom/live.json` holds the day the preview last changed.
 - **A download** (`cloakroom/download.json`): the project writes this file when it publishes something to download. It holds the version, date, size, checksum, the oldest macOS it runs on, and the link. The file to download is not in this folder: it is an asset of a release of this repository (`cloakroom-mac`), and a new one takes the place of the old one, so the link stays the same.
-- **The footer**: every page ends the same way: a line across the page, and under it who made the site and the site's name. No page has a name at the top; a project's page leads back to the home page by the site's name. A page is at least as tall as the window, so the footer sits at the bottom.
+- **The footer**: every page ends the same way: a line across the page, and under it "made with (a heart) by vk" and the site's name. The heart is drawn in 7 by 6 square pixels and beats twice when the pointer is on the line. No page has a name at the top; a project's page leads back to the home page by the site's name. A page is at least as tall as the window, so the footer sits at the bottom.
+- **From one page to another**: what is on both pages travels. The site's name shrinks from the headline into the line at the top of a project's page, and the project's small window and name grow into the big ones. Going back is the same, reversed. The browser does it (a view transition between two pages, set in `assets/site.css`); a browser that cannot simply changes page. It takes under half a second. Someone who asks for less motion gets the pages dissolving into each other, and a still heart.
 - **A link with a note**: every link says what it opens before you open it. A note for a link to another site has two parts: what the thing is, then a line of its own that starts with the project's name and says what the project does with it. The note shows when the pointer rests on the link or the keyboard reaches it, and Escape puts it away. A finger cannot hover: on a touch screen the first press on a link to another site shows its note, and the second opens it. A link to another site opens beside the page. One kind of link has no note: a project's card on the home page, because the card is already a running preview.
 
 ## Run it
@@ -34,7 +35,7 @@ The project's repository holds a deploy key that can write to this repository on
 ## Add a project
 
 1. Make a folder with an `index.html`. Copy `cloakroom/index.html` and change the words.
-2. Add an entry for it to the list in `index.html`.
+2. Add an entry for it to the list in `index.html`, with `data-project="<name>"` on the entry, and `data-carry="name"` and `data-carry="window"` on its name and its miniature. Give the project's page `data-project` on `<body>` and the same two marks on its big name and its window, and `data-carry="site"` on the way home. Then add the project's two lines to the block "Going from one page to another" in `assets/site.css`. A check fails until all of this is there.
 3. In the project's own repository, add a build that makes a static folder, and a workflow that pushes it to `<project>/live/` here. In cloakroom these are `preview/` and `.github/workflows/preview.yml`.
 
 A project that cannot run without a server gets a film or pictures on its page. Do not build a page that pretends to work.
@@ -58,9 +59,12 @@ The words are VK's, in short lines. They say what a project does for the person 
 - [The finger is not the mouse](https://interfacelineage.com/the-finger-is-not-the-mouse): a phone has no hover, so a press stands in for it on links to another site. Links inside the site open at the first press: a second press to go home would be a cost with nothing learned.
 - [Clarity first](https://interfacelineage.com/clarity-first): a note is dark words on white at a size that reads, not small grey text.
 - [Signifiers without clutter](https://interfacelineage.com/signifiers-without-clutter): the underline is the one cue that a word opens something. No icon beside each word.
+- [Shared Element Transition](https://interfacelineage.com/shared-element-transition): the thing itself goes from its old place and size to its new ones, so nobody hunts for it on the new page. *Wrong when* it would hold someone up, so it is short; and for someone who asks for less motion, who gets a dissolve.
+- [Animate the cause](https://interfacelineage.com/animate-the-cause): only what is on both pages moves, and it moves to where it now is. Nothing else flies in for show.
+- [Easter eggs are a gift](https://interfacelineage.com/easter-eggs-are-a-gift): the heart that beats under the pointer. It does no job and sits in the footer, away from anything a visitor must read.
 
 ## Status
 
-2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. cloakroom for Mac can be downloaded from its page. 13 checks pass.
+2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. cloakroom for Mac can be downloaded from its page. 15 checks pass.
 
-3 Dec 2026: simpler words on both pages, links with notes, and a new footer, after VK read the live site. Then, from VK's next notes: the story of the name told in full, "protected by your fingerprint" in the tagline, and notes in two parts.
+3 Dec 2026: simpler words on both pages, links with notes, and a new footer, after VK read the live site. Then, from VK's next notes: the story of the name told in full, "protected by your fingerprint" in the tagline, and notes in two parts. Then: the footer reads "made with (a pixel heart) by vk", and a change of page carries the site's name, the project's name and its window across. Two faults found and mended on the way: hidden notes made the page scroll sideways on a phone, and the Tab key started inside the home page's miniature.

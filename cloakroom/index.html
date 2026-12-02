@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/site.js" defer></script>
 </head>
-<body>
+<body data-project="cloakroom">
 <div class="page">
   <nav class="bar" aria-label="Where you are">
-    <span class="term"><a class="home" href="../" aria-describedby="note-home">cool stuff</a><span class="note" id="note-home" role="tooltip">back to the home page</span></span>
+    <span class="term"><a class="home" href="../" data-carry="site" aria-describedby="note-home">cool stuff</a><span class="note" id="note-home" role="tooltip">back to the home page</span></span>
     <span class="sep" aria-hidden="true">/</span>
     <span class="here" aria-current="page">cloakroom</span>
   </nav>
   <main>
-    <h1 class="big name">cloakroom</h1>
+    <h1 class="big name" data-carry="name">cloakroom</h1>
     <p class="say"><span class="line">a vault for your API keys and passwords</span><span class="line">on your Mac, protected by your fingerprint</span></p>
     <p class="get">
       <span class="term"><a class="button" href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg" aria-describedby="note-get">download for Mac</a><span class="note" id="note-get" role="tooltip">the cloakroom app as a disk image - open it and drag cloakroom into Applications<span class="to">downloads cloakroom.dmg</span></span></span>
@@ -26,7 +26,7 @@
     </p>
 
     <figure class="stage">
-      <iframe class="window live" src="live/" title="cloakroom, running with made-up accounts"></iframe>
+      <iframe class="window live" data-carry="window" src="live/" title="cloakroom, running with made-up accounts"></iframe>
       <figcaption>
         <p><span class="line">this is the real page running in your browser, not a screenshot</span><span class="line">the accounts are made up - nothing you type leaves this page</span></p>
         <p class="side"><span class="line" data-updated="live.json"></span><span class="term end"><a href="live/" aria-describedby="note-own">open it on its own ↗</a><span class="note" id="note-own" role="tooltip">this preview on a page of its own, full size</span></span></p>
@@ -85,7 +85,7 @@
     </section>
   </main>
   <footer class="foot">
-    <p class="by">made with love - VK</p>
+    <p class="by">made with <svg class="heart" viewBox="0 0 7 6" role="img" aria-label="love" shape-rendering="crispEdges"><path d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v2h-7zM1 3h5v1h-5zM2 4h3v1h-3zM3 5h1v1h-1z"/></svg> by vk</p>
     <p class="on">cool stuff · 2026</p>
   </footer>
 </div>

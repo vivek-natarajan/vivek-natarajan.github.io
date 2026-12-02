@@ -39,8 +39,11 @@ main { flex: 1; }
 
 /* The line at the top of a project's page: the way back to the home page, and where you are. */
 .bar { display: flex; align-items: baseline; gap: .55rem; font-size: 1.125rem; }
-.bar .home { font-weight: 700; text-decoration: none; }
-.bar .home:hover { text-decoration: underline; }
+/* The way home is the site's name, small: the same letters as the headline on the home page, so one can turn into
+   the other when the page changes (see "Going from one page to another", below). */
+.bar .home { display: inline-block; font-size: 1.4rem; font-weight: 800; line-height: .82; letter-spacing: -.028em; font-variation-settings: "opsz" 96; text-decoration: none; }
+/* No underline when the pointer is on it: the link is under the pointer when it is pressed, and the underline would
+   travel with the name and grow into a bar under the headline. Its note is the cue. */
 .bar .sep, .bar .here { color: var(--dim); }
 
 /* The last line of every page: who made it. */
@@ -48,10 +51,14 @@ main { flex: 1; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 2rem; margin-top: clamp(4.5rem, 10vw, 8rem); padding-top: 1.15rem; border-top: 1px solid var(--rule); font-size: 1rem; }
 .foot p { margin: 0; }
 .foot .by { font-weight: 600; }
+/* "made with love", the love drawn as a heart of 7 by 6 square pixels. With the pointer on the line it beats twice,
+   in jumps, as pixels do. */
+.heart { display: inline-block; width: 1.05em; height: .9em; margin: 0 .14em; vertical-align: -.09em; fill: currentColor; }
+@keyframes beat { 0%, 30%, 60%, 100% { transform: scale(1); } 15%, 45% { transform: scale(1.3); } }
 .foot .on { color: var(--dim); }
 
 /* The one big line of a page. */
-.big { margin: clamp(2.5rem, 8vw, 6.5rem) 0 0; font-size: clamp(4.2rem, 17vw, 13.5rem); font-weight: 800; line-height: .82; letter-spacing: -.028em; }      /* tight, and no two letters touch */
+.big { width: fit-content; margin: clamp(2.5rem, 8vw, 6.5rem) 0 0; font-size: clamp(4.2rem, 17vw, 13.5rem); font-weight: 800; line-height: .82; letter-spacing: -.028em; }      /* tight, and no two letters touch */
 .big.name { font-size: clamp(3.4rem, 12.5vw, 9.5rem); }
 .say { margin: clamp(1.4rem, 3.2vw, 2.4rem) 0 0; max-width: 36rem; font-size: clamp(1.15rem, 2.1vw, 1.5rem); line-height: 1.3; }
 /* Short lines, one thought each. A line that wraps on a phone still reads as one line: the next one starts lower. */
@@ -71,12 +78,13 @@ main { flex: 1; }
    The note is a slip of white paper with the same hard shadow as a window, and words dark enough to read. */
 .term { position: relative; white-space: nowrap; }
 .get .term { display: inline-block; }
-.note { position: absolute; z-index: 5; top: 100%; left: 0; width: max-content; max-width: min(20rem, calc(100vw - 2.5rem)); margin-top: .55rem; padding: .65rem .8rem .7rem; background: var(--chalk); color: var(--ink); font-size: .92rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-align: left; white-space: normal; box-shadow: 5px 5px 0 var(--shade); transform: translateX(var(--dx, 0px)); visibility: hidden; opacity: 0; transition: opacity .12s var(--ease), visibility 0s .12s; }
+.note { position: absolute; z-index: 5; top: 100%; left: 0; width: max-content; max-width: min(20rem, calc(100vw - 2.5rem)); margin-top: .55rem; padding: .65rem .8rem .7rem; background: var(--chalk); color: var(--ink); font-size: .92rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-align: left; white-space: normal; box-shadow: 5px 5px 0 var(--shade); transform: translateX(var(--dx, 0px)); display: none; opacity: 0; }      /* not there at all until wanted: a hidden note must never make the page wider than the window */
 .note::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: .55rem; }      /* the pointer can cross from the link to its note */
 .term.end .note { left: auto; right: 0; }
-.term:hover .note, .term:focus-within .note, .term.open .note { visibility: visible; opacity: 1; transition: opacity .14s var(--ease) .15s, visibility 0s .15s; }      /* a beat first: passing over a link shows nothing */
+.term:hover .note, .term:focus-within .note, .term.open .note { display: block; opacity: 1; transition: opacity .14s var(--ease) .15s; }      /* a beat first: passing over a link shows nothing */
+@starting-style { .term:hover .note, .term:focus-within .note, .term.open .note { opacity: 0; } }
 .term:focus-within .note, .term.open .note { transition-delay: 0s; }
-.term.hush .note { visibility: hidden; opacity: 0; }      /* Escape puts a note away */
+.term.hush .note { display: none; }      /* Escape puts a note away */
 .note .use { display: block; margin-top: .45rem; padding-top: .45rem; border-top: 1px solid rgba(11, 18, 56, .16); }      /* what the project does with it: a line of its own */
 .note .to { display: block; margin-top: .4rem; font-size: .8rem; font-weight: 600; color: var(--wall); }
 @media (hover: none) { .term.open .note .to::after { content: " · press again to open"; } }
@@ -91,7 +99,7 @@ main { flex: 1; }
 .mini { position: relative; aspect-ratio: 16 / 10; overflow: hidden; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 .mini iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; transform: scale(var(--k, .5)); pointer-events: none; }
 .work:hover .mini, .work:focus-within .mini { transform: translate(-4px, -4px); box-shadow: calc(var(--drop) + 4px) calc(var(--drop) + 4px) 0 var(--shade); }
-.label h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; }
+.label h2 { width: fit-content; margin: 0 0 .18em; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 800; line-height: .82; letter-spacing: -.028em; font-variation-settings: "opsz" 96; }      /* the project's big name, small */
 .label .open { text-decoration: none; }
 .label .open::after { content: ""; position: absolute; inset: 0; }      /* the whole card opens the project */
 .label .open:focus-visible { outline: 0; }
@@ -134,4 +142,22 @@ main { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mini, .button, .note, .term:hover .note, .term:focus-within .note { transition: none; }
+}
+
+/* Going from one page to another. What is on both pages travels: the site's name shrinks from the headline into the
+   line at the top of a project's page, and the project's small window and name grow into the big ones. Going back
+   is the same, reversed. The browser does it (a view transition between two pages); a browser that cannot changes
+   page as before. It is short, so it holds nobody up.
+   A thing travels under a name that both pages give it: data-carry says which thing, data-project whose.
+   A new project needs its two lines here. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, .7, .1, 1); }
+::view-transition-old(root) { animation-duration: .16s; }
+::view-transition-new(root) { animation-duration: .3s; }
+/* Someone who asks for less motion gets the pages dissolving into each other, with nothing flying, and a still heart. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-carry="site"] { view-transition-name: site-name; }
+  [data-project="cloakroom"] [data-carry="name"] { view-transition-name: cloakroom-name; }
+  [data-project="cloakroom"] [data-carry="window"] { view-transition-name: cloakroom-window; }
+  .foot .by:hover .heart { animation: beat .75s steps(1, end); }
 }

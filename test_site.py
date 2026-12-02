@@ -79,14 +79,53 @@ class SiteTest(unittest.TestCase):
             self.assertIn('data-updated="live.json"', (HERE / name / "index.html").read_text(), name)
 
     def test_each_page_ends_with_the_footer_and_has_no_name_at_the_top(self):
-        # VK, 2 Dec 2026: "remove VK at the top and make a footer instead".
+        # VK, 2 Dec 2026: "remove VK at the top and make a footer instead". VK, 3 Dec 2026: "replace love with a
+        # pixelated heart and instead of - VK make it 'by vk'".
         for page in PAGES:
             text = page.read_text()
             foot = re.search(r"<footer\b[^>]*>(.*?)</footer>", text, re.S)
             self.assertIsNotNone(foot, page)
-            self.assertIn("VK", foot.group(1))
-            self.assertNotIn("VK", re.sub(r"<footer\b.*?</footer>|<title>.*?</title>|<!--.*?-->", "", text[text.index("<body"):], flags=re.S),
-                             f"{page.relative_to(HERE)}: VK is named outside the footer")
+            heart = re.search(r'made with\s*(<svg\b[^>]*>.*?</svg>)\s*by vk<', foot.group(1), re.S)
+            self.assertIsNotNone(heart, f"{page.relative_to(HERE)}: the footer reads: made with (a heart) by vk")
+            self.assertIn('aria-label="love"', heart.group(1))               # a screen reader says "made with love by vk"
+            self.assertIn('shape-rendering="crispEdges"', heart.group(1))    # square pixels stay square
+            self.assertNotRegex(heart.group(1), r"[cCqQsSaA]\s*-?\d", "a pixel heart has straight edges only")
+            rest = re.sub(r"<footer\b.*?</footer>|<title>.*?</title>|<!--.*?-->", "", text[text.index("<body"):], flags=re.S)
+            self.assertNotRegex(rest, r"(?i)\bvk\b", f"{page.relative_to(HERE)}: VK is named outside the footer")
+
+    def test_a_change_of_page_carries_what_is_on_both_pages(self):
+        # VK, 3 Dec 2026: "the transitions should show how the cool stuff shrinks into breadcrumbs or expands from
+        # breadcrumbs". The site's name is on both pages (the headline at home, the line at the top of a project),
+        # and so are a project's name and its window. Each travels under one name that both pages give it.
+        css = (HERE / "assets" / "site.css").read_text()
+        self.assertRegex(css, r"@view-transition\s*\{\s*navigation:\s*auto;?\s*\}")
+        # Someone who asks for less motion gets a dissolve, and nothing flies: the names are given only otherwise.
+        calm = css.index("@media (prefers-reduced-motion: no-preference) {")
+        depth, close = 0, None
+        for at in range(css.index("{", calm), len(css)):
+            depth += {"{": 1, "}": -1}.get(css[at], 0)
+            if depth == 0:
+                close = at
+                break
+        for named in re.finditer(r"view-transition-name:", css):
+            self.assertTrue(calm < named.start() < close, "a thing travels only for someone who has not asked for less motion")
+        self.assertRegex(css[calm:close], r'\[data-carry="site"\]\s*\{[^}]*view-transition-name:\s*site-name')
+        home = HOME.read_text()
+        self.assertEqual(len(re.findall(r'<h1\b[^>]*data-carry="site"', home)), 1)
+        names = ["site-name"]
+        for name in PROJECTS:
+            page = (HERE / name / "index.html").read_text()
+            self.assertEqual(len(re.findall(r'<a\b[^>]*data-carry="site"', page)), 1, name)       # the way home
+            self.assertRegex(page, rf'<body\b[^>]*data-project="{name}"', name)
+            card = re.search(rf'<li\b[^>]*data-project="{name}"[^>]*>(.*?)</li>', home, re.S)
+            self.assertIsNotNone(card, f"the home page's card for {name} does not say whose it is")
+            for thing in ("name", "window"):
+                self.assertEqual(len(re.findall(rf'data-carry="{thing}"', card.group(1))), 1, f"{name}: {thing} on the card")
+                self.assertEqual(len(re.findall(rf'data-carry="{thing}"', page)), 1, f"{name}: {thing} on its page")
+                rule = re.search(rf'\[data-project="{name}"\] \[data-carry="{thing}"\]\s*\{{[^}}]*view-transition-name:\s*([\w-]+)', css[calm:close])
+                self.assertIsNotNone(rule, f"site.css gives {name}'s {thing} no name to travel under")
+                names.append(rule.group(1))
+        self.assertEqual(len(names), len(set(names)), "two things travel under one name")
 
     def test_every_link_says_what_it_opens(self):
         # VK, 3 Dec 2026: "when someone hovers on it, you show a summary or a small description of what this is.
@@ -103,6 +142,13 @@ class SiteTest(unittest.TestCase):
                 named = re.search(r'aria-describedby="([\w-]+)"', tag)
                 self.assertIsNotNone(named, f"{page.relative_to(HERE)}: this link has no note: {tag}")
                 self.assertIn(named.group(1), notes, f"{page.relative_to(HERE)}: {tag} names a note that is not there")
+
+    def test_a_hidden_note_takes_no_room(self):
+        # On 3 Dec 2026 the notes were hidden with `visibility`. A hidden note under a word near the right edge then
+        # reached past a phone's window, and the whole page scrolled sideways. A note is not there until wanted.
+        css = (HERE / "assets" / "site.css").read_text()
+        self.assertRegex(css, r"(?m)^\.note \{[^}]*display:\s*none")
+        self.assertNotRegex(css, r"(?m)^\.note \{[^}]*visibility:\s*hidden")
 
     def test_a_note_names_cloakroom_when_it_says_what_cloakroom_does(self):
         # VK, 3 Dec 2026: a note "explains what it is and then suddenly it talks about how cloakroom is going to use

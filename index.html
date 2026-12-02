@@ -13,16 +13,16 @@
 <body>
 <div class="page">
   <main>
-    <h1 class="big">cool stuff</h1>
+    <h1 class="big" data-carry="site">cool stuff</h1>
     <p class="say"><span class="line">small tools I build for my own work</span><span class="line">each one runs right here - go ahead and try it</span></p>
 
     <ul class="works">
-      <li class="work">
-        <div class="window mini">
-          <iframe src="cloakroom/live/" title="cloakroom, running" tabindex="-1" aria-hidden="true" scrolling="no" loading="lazy"></iframe>
+      <li class="work" data-project="cloakroom">
+        <div class="window mini" data-carry="window">
+          <iframe src="cloakroom/live/" title="cloakroom, running" tabindex="-1" aria-hidden="true" inert scrolling="no" loading="lazy"></iframe>
         </div>
         <div class="label">
-          <h2><a class="open" href="cloakroom/" data-preview>cloakroom</a></h2>
+          <h2 data-carry="name"><a class="open" href="cloakroom/" data-preview>cloakroom</a></h2>
           <p>a vault for your API keys and passwords</p>
           <p class="facts"><span class="line">2026 · opens with Touch ID</span><span class="line">nothing leaves your Mac</span></p>
           <p class="go" aria-hidden="true">open it →</p>
@@ -31,7 +31,7 @@
     </ul>
   </main>
   <footer class="foot">
-    <p class="by">made with love - VK</p>
+    <p class="by">made with <svg class="heart" viewBox="0 0 7 6" role="img" aria-label="love" shape-rendering="crispEdges"><path d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v2h-7zM1 3h5v1h-5zM2 4h3v1h-3zM3 5h1v1h-1z"/></svg> by vk</p>
     <p class="on">cool stuff · 2026</p>
   </footer>
 </div>

@@ -6,10 +6,17 @@ const day = text => /^\d{4}-\d{2}-\d{2}$/.test(text || "")
   ? new Date(text + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 
 // 1. A miniature is a project's real page at 1280 by 800, scaled to fit its frame.
+//    It is a picture: the page inside must not take the keyboard. (cloakroom puts the cursor in its search field
+//    when it opens. Left alone, a person using the Tab key would start inside the miniature and have to pass every
+//    control in it.) The page inside is this site's own, so this page can reach in and switch its controls off.
 for (const mini of document.querySelectorAll(".mini")) {
   const fit = () => mini.style.setProperty("--k", mini.clientWidth / 1280);
   new ResizeObserver(fit).observe(mini);
   fit();
+  const frame = mini.querySelector("iframe");
+  const still = () => { try { frame.contentDocument.documentElement.inert = true; } catch (cannot) {} };
+  frame.addEventListener("load", still);
+  still();
 }
 
 // 2. Say when a preview last changed. The date comes from the project's own build (live.json), not from this site.
