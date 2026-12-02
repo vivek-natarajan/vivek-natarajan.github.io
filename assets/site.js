@@ -1,4 +1,5 @@
-// Three small jobs. The pages work without this file: a miniature is then cut off, not scaled, and no date shows.
+// Four small jobs. The pages work without this file: a miniature is then cut off, not scaled, no date shows, and a
+// note can run off the side of a narrow window.
 
 const told = file => fetch(file, { cache: "no-store" }).then(answer => (answer.ok ? answer.json() : null)).catch(() => null);
 const day = text => /^\d{4}-\d{2}-\d{2}$/.test(text || "")
@@ -29,3 +30,36 @@ for (const facts of document.querySelectorAll("[data-download]")) {
     if (sum && /^[0-9a-f]{64}$/.test(file.sha256 || "")) sum.textContent = "sha256 " + file.sha256;
   });
 }
+
+// 4. A link with a note (the style sheet shows the note on hover and on keyboard focus). Here: keep the note inside
+//    the window, let Escape put it away, and stand in for hover on a touch screen. A finger cannot hover, so the
+//    first press on a link to another site shows its note and the second press opens it.
+const terms = [...document.querySelectorAll(".term")];
+const shut = keep => terms.forEach(term => { if (term !== keep) term.classList.remove("open"); });
+for (const term of terms) {
+  const link = term.querySelector("a"), note = term.querySelector(".note");
+  if (!link || !note) continue;
+  const place = () => {
+    term.classList.remove("hush");
+    note.style.setProperty("--dx", "0px");
+    const box = note.getBoundingClientRect(), edge = document.documentElement.clientWidth - 12;
+    if (box.right > edge) note.style.setProperty("--dx", Math.max(edge - box.right, 12 - box.left) + "px");
+    else if (box.left < 12) note.style.setProperty("--dx", 12 - box.left + "px");
+  };
+  term.addEventListener("pointerenter", place);
+  term.addEventListener("focusin", place);
+  term.addEventListener("pointerleave", () => term.classList.remove("hush"));
+  link.addEventListener("click", press => {
+    if (link.target !== "_blank" || !matchMedia("(hover: none)").matches || term.classList.contains("open")) return;
+    press.preventDefault();
+    shut(term);
+    term.classList.add("open");
+    place();
+  });
+}
+document.addEventListener("click", press => { if (!press.target.closest(".term")) shut(); });
+document.addEventListener("keydown", key => {
+  if (key.key !== "Escape") return;
+  shut();
+  terms.forEach(term => { if (term.matches(":hover, :focus-within")) term.classList.add("hush"); });
+});

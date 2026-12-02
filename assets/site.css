@@ -18,6 +18,8 @@
   --dim: #C9D2FF;         /* quieter words: 4.8:1 */
   --shade: #0C1C8C;       /* a window's shadow: the wall, darker. Hard, never blurred */
   --paper: #FFFFFF;       /* behind a window while its page loads */
+  --ink: #0B1238;         /* words on a white note */
+  --rule: rgba(255, 255, 255, .34);   /* the line above the footer */
   --drop: 12px;
   --face: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -31,7 +33,9 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; background: var(--wall); color: var(--chalk); font: 400 1.125rem/1.5 var(--face); font-optical-sizing: auto; }
 a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .22em; }
 :focus-visible { outline: 3px solid var(--chalk); outline-offset: 4px; }
-.page { max-width: 84rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3.5rem); padding-bottom: clamp(4rem, 10vw, 8rem); }
+/* The page is as tall as the window at least, so the footer sits at the bottom and never floats in the middle. */
+.page { display: flex; flex-direction: column; min-height: 100vh; max-width: 84rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3.5rem); padding-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+main { flex: 1; }
 
 /* The line at the top of a project's page: the way back to the home page, and where you are. */
 .bar { display: flex; align-items: baseline; gap: .55rem; font-size: 1.125rem; }
@@ -40,7 +44,11 @@ a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .22
 .bar .sep, .bar .here { color: var(--dim); }
 
 /* The last line of every page: who made it. */
-.foot { margin-top: clamp(5rem, 12vw, 9rem); color: var(--dim); font-size: .95rem; }
+/* A line across the page closes it. Under it: who made this, and where you are. The same on every page. */
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 2rem; margin-top: clamp(4.5rem, 10vw, 8rem); padding-top: 1.15rem; border-top: 1px solid var(--rule); font-size: 1rem; }
+.foot p { margin: 0; }
+.foot .by { font-weight: 600; }
+.foot .on { color: var(--dim); }
 
 /* The one big line of a page. */
 .big { margin: clamp(2.5rem, 8vw, 6.5rem) 0 0; font-size: clamp(4.2rem, 17vw, 13.5rem); font-weight: 800; line-height: .82; letter-spacing: -.028em; }      /* tight, and no two letters touch */
@@ -56,6 +64,21 @@ a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .22
 .button:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--shade); }
 .button:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--shade); transition-duration: .05s; }
 .get .facts { color: var(--dim); font-size: .95rem; }
+
+/* A link with a note. Every link says what it opens before you open it: the note shows when the pointer rests on
+   the link, or the keyboard reaches it. A finger cannot hover: on a touch screen the first press on a link to
+   another site shows its note, and the second opens it (site.js). The sentence reads without the note.
+   The note is a slip of white paper with the same hard shadow as a window, and words dark enough to read. */
+.term { position: relative; white-space: nowrap; }
+.get .term { display: inline-block; }
+.note { position: absolute; z-index: 5; top: 100%; left: 0; width: max-content; max-width: min(20rem, calc(100vw - 2.5rem)); margin-top: .55rem; padding: .65rem .8rem .7rem; background: var(--chalk); color: var(--ink); font-size: .92rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-align: left; white-space: normal; box-shadow: 5px 5px 0 var(--shade); transform: translateX(var(--dx, 0px)); visibility: hidden; opacity: 0; transition: opacity .12s var(--ease), visibility 0s .12s; }
+.note::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: .55rem; }      /* the pointer can cross from the link to its note */
+.term.end .note { left: auto; right: 0; }
+.term:hover .note, .term:focus-within .note, .term.open .note { visibility: visible; opacity: 1; transition: opacity .14s var(--ease) .15s, visibility 0s .15s; }      /* a beat first: passing over a link shows nothing */
+.term:focus-within .note, .term.open .note { transition-delay: 0s; }
+.term.hush .note { visibility: hidden; opacity: 0; }      /* Escape puts a note away */
+.note .to { display: block; margin-top: .4rem; font-size: .8rem; font-weight: 600; color: var(--wall); }
+@media (hover: none) { .term.open .note .to::after { content: " · press again to open"; } }
 
 /* A window: a project's real page. It sits on the wall with a hard shadow. */
 .window { background: var(--paper); box-shadow: var(--drop) var(--drop) 0 var(--shade); }
@@ -83,7 +106,8 @@ a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .22
 .stage figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2.5rem; margin-top: calc(var(--drop) + 1.1rem); }
 .stage figcaption p { margin: 0; max-width: 40rem; line-height: 1.4; }
 .stage .side { color: var(--dim); text-align: right; }
-.stage .side a { width: fit-content; margin-left: auto; color: var(--chalk); font-weight: 700; white-space: nowrap; }
+.stage .side .term { display: block; width: fit-content; margin-left: auto; }
+.stage .side a { color: var(--chalk); font-weight: 700; }
 
 /* What the project is, in rows: a small name at the left, the words at the right. */
 .rows { margin: clamp(3.5rem, 9vw, 7rem) 0 0; max-width: 62rem; display: grid; gap: clamp(2rem, 4vw, 3rem); }
@@ -104,9 +128,9 @@ a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .22
   .work { grid-template-columns: minmax(0, 1fr); }
   .row { grid-template-columns: minmax(0, 1fr); }
   .stage .side { text-align: left; }
-  .stage .side a { margin-left: 0; }
+  .stage .side .term { margin-left: 0; }
   .stage .live { height: 80vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mini, .button { transition: none; }
+  .mini, .button, .note, .term:hover .note, .term:focus-within .note { transition: none; }
 }

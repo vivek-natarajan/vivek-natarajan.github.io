@@ -88,6 +88,35 @@ class SiteTest(unittest.TestCase):
             self.assertNotIn("VK", re.sub(r"<footer\b.*?</footer>|<title>.*?</title>|<!--.*?-->", "", text[text.index("<body"):], flags=re.S),
                              f"{page.relative_to(HERE)}: VK is named outside the footer")
 
+    def test_every_link_says_what_it_opens(self):
+        # VK, 3 Dec 2026: "when someone hovers on it, you show a summary or a small description of what this is.
+        # You can do it for every place where there's a hyperlink."
+        # A link's note is the element its aria-describedby names. One kind of link needs none: a project's card on
+        # the home page (data-preview), because the card is already a running preview of what it opens.
+        for page in PAGES:
+            text = page.read_text()
+            notes = re.findall(r'<span class="note" id="([\w-]+)" role="tooltip">\s*[^<\s]', text)
+            self.assertEqual(len(notes), len(set(notes)), f"{page.relative_to(HERE)}: two notes share an id")
+            for tag in re.findall(r"<a\b[^>]*>", text):
+                if "data-preview" in tag:
+                    continue
+                named = re.search(r'aria-describedby="([\w-]+)"', tag)
+                self.assertIsNotNone(named, f"{page.relative_to(HERE)}: this link has no note: {tag}")
+                self.assertIn(named.group(1), notes, f"{page.relative_to(HERE)}: {tag} names a note that is not there")
+
+    def test_a_link_to_another_site_opens_beside_this_page(self):
+        # The visitor is in the middle of trying a project: a page about a word they did not know must not replace it.
+        for page in PAGES:
+            for tag in re.findall(r"<a\b[^>]*>", page.read_text()):
+                link = re.search(r'href="([^"]*)"', tag).group(1)
+                if OUTSIDE.match(link) and not link.endswith(".dmg"):
+                    self.assertIn('target="_blank"', tag, tag)
+                    self.assertRegex(tag, r'rel="[^"]*noopener', tag)
+
+    def test_the_home_page_says_what_a_project_does_not_what_it_is_made_of(self):
+        # VK, 3 Dec 2026, on "python, age, the Secure Enclave, one html page": "does not add so much value".
+        self.assertNotRegex(HOME.read_text().lower(), r"python|html page|\bage\b")
+
     def test_a_project_page_leads_back_to_the_home_page(self):
         for name in PROJECTS:
             self.assertRegex((HERE / name / "index.html").read_text(), r'<a\b[^>]*\bhref="\.\./"', name)

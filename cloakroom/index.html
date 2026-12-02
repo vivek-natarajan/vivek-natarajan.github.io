@@ -13,15 +13,15 @@
 <body>
 <div class="page">
   <nav class="bar" aria-label="Where you are">
-    <a class="home" href="../">cool stuff</a>
+    <span class="term"><a class="home" href="../" aria-describedby="note-home">cool stuff</a><span class="note" id="note-home" role="tooltip">back to the home page</span></span>
     <span class="sep" aria-hidden="true">/</span>
     <span class="here" aria-current="page">cloakroom</span>
   </nav>
   <main>
     <h1 class="big name">cloakroom</h1>
-    <p class="say"><span class="line">one safe place for my keys and passwords</span><span class="line">they were in notes before - hard to maintain</span></p>
+    <p class="say"><span class="line">a vault for your API keys and passwords</span><span class="line">on your Mac, behind your fingerprint</span></p>
     <p class="get">
-      <a class="button" href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg">download for Mac</a>
+      <span class="term"><a class="button" href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg" aria-describedby="note-get">download for Mac</a><span class="note" id="note-get" role="tooltip">a disk image - open it and drag cloakroom into Applications<span class="to">downloads cloakroom.dmg</span></span></span>
       <span class="facts" data-download="download.json">Apple silicon, macOS 26 or later</span>
     </p>
 
@@ -29,47 +29,52 @@
       <iframe class="window live" src="live/" title="cloakroom, running with made-up accounts"></iframe>
       <figcaption>
         <p><span class="line">this is the real page running in your browser, not a screenshot</span><span class="line">the accounts are made up - nothing you type leaves this page</span></p>
-        <p class="side"><span class="line" data-updated="live.json"></span><a class="line" href="live/">open it on its own ↗</a></p>
+        <p class="side"><span class="line" data-updated="live.json"></span><span class="term end"><a href="live/" aria-describedby="note-own">open it on its own ↗</a><span class="note" id="note-own" role="tooltip">the same page, full size, with nothing around it</span></span></p>
       </figcaption>
     </figure>
 
     <section class="rows" aria-label="About cloakroom">
       <div class="row">
-        <h2>the idea</h2>
+        <h2>how it works</h2>
         <div>
-          <p>at a cloakroom you hand in your coat and get a ticket</p>
-          <p>an AI agent gets the ticket - the name of a key</p>
-          <p>only you can collect the coat - the value, after Touch ID</p>
+          <p>add your keys by hand, or let it find the ones sitting in <span class="term"><a href="https://support.apple.com/guide/notes/welcome/mac" target="_blank" rel="noopener" aria-describedby="note-notes">Apple Notes</a><span class="note" id="note-notes" role="tooltip">the Notes app on your Mac - your notes are read on your Mac and go nowhere<span class="to">support.apple.com ↗</span></span></span></p>
+          <p>each one is encrypted with <span class="term"><a href="https://age-encryption.org" target="_blank" rel="noopener" aria-describedby="note-age">age</a><span class="note" id="note-age" role="tooltip">a small open-source tool that encrypts files<span class="to">age-encryption.org ↗</span></span></span> - the key that opens them never leaves your Mac's <span class="term"><a href="https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web" target="_blank" rel="noopener" aria-describedby="note-enclave">Secure Enclave</a><span class="note" id="note-enclave" role="tooltip">a sealed part of your Mac's chip that holds keys - they are used there and cannot be copied out<span class="to">support.apple.com ↗</span></span></span></p>
+          <p><span class="term"><a href="https://support.apple.com/guide/mac-help/use-touch-id-mchl16fbf90a/mac" target="_blank" rel="noopener" aria-describedby="note-touch">Touch ID</a><span class="note" id="note-touch" role="tooltip">the fingerprint sensor on your Mac - your Mac password works too<span class="to">support.apple.com ↗</span></span></span> opens the vault - close the page and it locks again</p>
         </div>
       </div>
       <div class="row">
-        <h2>what it does</h2>
+        <h2>with AI tools</h2>
         <div>
-          <p>finds the keys and passwords buried in Apple Notes - on the Mac itself, nothing leaves it</p>
-          <p>encrypts each one with age, to a key kept in the Mac's Secure Enclave</p>
-          <p>shows them on one page that only that Mac can reach - Touch ID opens it</p>
-          <p>runs a program with the keys it needs - when an agent asks, a dialog shows what it wants and I approve with Touch ID</p>
+          <p>an AI coding tool can see which keys you have, not what is in them</p>
+          <p>when it needs one to run something, your Mac asks you first</p>
+        </div>
+      </div>
+      <div class="row">
+        <h2>the name</h2>
+        <div>
+          <p>a cloakroom takes your coat and gives you a ticket</p>
+          <p>here the AI holds the ticket - only you can collect the coat</p>
         </div>
       </div>
       <div class="row">
         <h2>to install</h2>
         <div>
-          <p>you need a Mac with Apple silicon and macOS 26 or later</p>
+          <p>you need a Mac with <span class="term"><a href="https://support.apple.com/en-us/116943" target="_blank" rel="noopener" aria-describedby="note-silicon">Apple silicon</a><span class="note" id="note-silicon" role="tooltip">a Mac with an Apple chip: M1 or newer<span class="to">support.apple.com ↗</span></span></span> and macOS 26 or later</p>
           <ol class="steps">
-            <li><a href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg">download it</a>, open the disk image and drag cloakroom into Applications</li>
-            <li>open cloakroom - macOS says it could not verify the app, press Done</li>
-            <li>open System Settings, go to Privacy &amp; Security and press Open Anyway</li>
+            <li><span class="term"><a href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg" aria-describedby="note-get-step">download it</a><span class="note" id="note-get-step" role="tooltip">the same file as the button at the top<span class="to">downloads cloakroom.dmg</span></span></span>, open it and drag cloakroom into Applications</li>
+            <li>open cloakroom - macOS says it cannot verify the app, press Done</li>
+            <li>open System Settings, go to <span class="term"><a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac" target="_blank" rel="noopener" aria-describedby="note-anyway">Privacy &amp; Security</a><span class="note" id="note-anyway" role="tooltip">Apple's own guide to opening an app it has not checked<span class="to">support.apple.com ↗</span></span></span> and press Open Anyway</li>
             <li>open cloakroom again - if macOS offers the command line developer tools, accept, then open it once more</li>
-            <li>press Make my vault - Finder shows a recovery key: move that file off your Mac, then delete it there</li>
+            <li>press Make my vault - it shows a recovery key: move that file off your Mac, then delete it there</li>
             <li>the page opens in your browser - press Open with Touch ID</li>
           </ol>
-          <p>it is not signed with Apple, so macOS asks once - that is steps 2 and 3</p>
+          <p>steps 2 and 3 are there because it is not signed with Apple yet</p>
           <p>no automatic updates yet - download it again and drag it over the old one, your vault stays</p>
           <p class="sum" data-sha256></p>
         </div>
       </div>
       <div class="row">
-        <h2>where it is</h2>
+        <h2>status</h2>
         <div>
           <p>early - I use it on my own Mac</p>
           <p>the repo is private for now</p>
@@ -77,7 +82,10 @@
       </div>
     </section>
   </main>
-  <footer class="foot">made with love - VK</footer>
+  <footer class="foot">
+    <p class="by">made with love - VK</p>
+    <p class="on">cool stuff · 2026</p>
+  </footer>
 </div>
 </body>
 </html>

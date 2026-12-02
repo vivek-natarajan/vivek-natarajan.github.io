@@ -6,7 +6,8 @@ VK's personal site: small tools VK builds. Each project runs on its own page, so
 - **A project** (`cloakroom/index.html`): the project's page at full size, working, and a few lines about it.
 - **A live preview** (`cloakroom/live/`): the project's own repository builds this folder and pushes it here. This site does not edit it. `cloakroom/live.json` holds the day the preview last changed.
 - **A download** (`cloakroom/download.json`): the project writes this file when it publishes something to download. It holds the version, date, size, checksum, the oldest macOS it runs on, and the link. The file to download is not in this folder: it is an asset of a release of this repository (`cloakroom-mac`), and a new one takes the place of the old one, so the link stays the same.
-- **The footer**: every page ends with one line that says who made it. No page has a name at the top; a project's page leads back to the home page by the site's name.
+- **The footer**: every page ends the same way: a line across the page, and under it who made the site and the site's name. No page has a name at the top; a project's page leads back to the home page by the site's name. A page is at least as tall as the window, so the footer sits at the bottom.
+- **A link with a note**: every link says what it opens before you open it. The note shows when the pointer rests on the link or the keyboard reaches it, and Escape puts it away. A finger cannot hover: on a touch screen the first press on a link to another site shows its note, and the second opens it. A link to another site opens beside the page. One kind of link has no note: a project's card on the home page, because the card is already a running preview.
 
 ## Run it
 
@@ -44,7 +45,7 @@ A project with something to download publishes it from its own repository: the f
 
 The site is a wall, and each project is a window in it. The wall is one flat blue with one typeface (Bricolage Grotesque, in `assets/fonts/`). A window shows the project's real page with a hard shadow. A project keeps its own look inside its window.
 
-The words are VK's, in short lines.
+The words are VK's, in short lines. They say what a project does for the person reading, in words that person already has: not what it is made of. A word the reader may not know (the name of a tool, a part of the Mac) is a link with a note, and the sentence still reads without the note.
 
 **Mechanisms** (names from [Interface Lineage](https://interfacelineage.com)):
 
@@ -53,7 +54,13 @@ The words are VK's, in short lines.
 - [Defer to content](https://interfacelineage.com/defer-to-content): the wall and its type stay quiet around the window. *Wrong for* what a first visitor must know: the caption that says the accounts are made up stays in plain view.
 - [No theater](https://interfacelineage.com/no-theater): no pulsing "live" dot and no pretend Touch ID. The page says what the preview is and what it is not.
 - [Be consistent, not uniform](https://interfacelineage.com/be-consistent-not-uniform): the site does not copy a project's look. Things that act differently look different: the home miniature is a picture that opens the project and says "open it"; the window on the project page is the working page.
+- [Hover/Press to Reveal](https://interfacelineage.com/hover-press-to-reveal): a link's note stays off the page until the pointer rests on the link, after a short beat. *Wrong for* what a visitor must know to use the page: that is written in the sentence, never only in a note.
+- [The finger is not the mouse](https://interfacelineage.com/the-finger-is-not-the-mouse): a phone has no hover, so a press stands in for it on links to another site. Links inside the site open at the first press: a second press to go home would be a cost with nothing learned.
+- [Clarity first](https://interfacelineage.com/clarity-first): a note is dark words on white at a size that reads, not small grey text.
+- [Signifiers without clutter](https://interfacelineage.com/signifiers-without-clutter): the underline is the one cue that a word opens something. No icon beside each word.
 
 ## Status
 
-2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. cloakroom for Mac can be downloaded from its page. 9 checks pass.
+2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. cloakroom for Mac can be downloaded from its page. 12 checks pass.
+
+3 Dec 2026: simpler words on both pages, links with notes, and a new footer, after VK read the live site.
