@@ -78,6 +78,38 @@ class SiteTest(unittest.TestCase):
             self.assertRegex(stamp["updated"], r"^\d{4}-\d{2}-\d{2}$", name)
             self.assertIn('data-updated="live.json"', (HERE / name / "index.html").read_text(), name)
 
+    def test_each_page_ends_with_the_footer_and_has_no_name_at_the_top(self):
+        # VK, 2 Dec 2026: "remove VK at the top and make a footer instead".
+        for page in PAGES:
+            text = page.read_text()
+            foot = re.search(r"<footer\b[^>]*>(.*?)</footer>", text, re.S)
+            self.assertIsNotNone(foot, page)
+            self.assertIn("VK", foot.group(1))
+            self.assertNotIn("VK", re.sub(r"<footer\b.*?</footer>|<title>.*?</title>|<!--.*?-->", "", text[text.index("<body"):], flags=re.S),
+                             f"{page.relative_to(HERE)}: VK is named outside the footer")
+
+    def test_a_project_page_leads_back_to_the_home_page(self):
+        for name in PROJECTS:
+            self.assertRegex((HERE / name / "index.html").read_text(), r'<a\b[^>]*\bhref="\.\./"', name)
+
+    def test_a_download_says_what_it_is(self):
+        # <project>/download.json is written by the project when it publishes a download. The page links to that file.
+        for name in PROJECTS:
+            about = HERE / name / "download.json"
+            if not about.exists():
+                continue
+            told = json.loads(about.read_text())
+            self.assertRegex(told["url"], r"^https://github\.com/vivek-natarajan/vivek-natarajan\.github\.io/releases/download/[\w.-]+/[\w.-]+\.dmg$")
+            self.assertRegex(told["date"], r"^\d{4}-\d{2}-\d{2}$")
+            self.assertRegex(told["sha256"], r"^[0-9a-f]{64}$")
+            self.assertRegex(told["minimum_macos"], r"^\d+(\.\d+)*$")
+            self.assertTrue(told["version"])
+            self.assertGreater(told["size"], 100_000)
+            page = (HERE / name / "index.html").read_text()
+            self.assertIn(f'href="{told["url"]}"', page, f"{name}: the page does not link to its download")
+            self.assertIn('data-download="download.json"', page, name)
+            self.assertIn("data-sha256", page, name)
+
 
 if __name__ == "__main__":
     unittest.main()

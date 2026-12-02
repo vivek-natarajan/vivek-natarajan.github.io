@@ -12,14 +12,18 @@
 </head>
 <body>
 <div class="page">
-  <header class="bar">
-    <a class="mark" href="../">VK</a>
+  <nav class="bar" aria-label="Where you are">
+    <a class="home" href="../">cool stuff</a>
     <span class="sep" aria-hidden="true">/</span>
-    <span class="here">cloakroom</span>
-  </header>
+    <span class="here" aria-current="page">cloakroom</span>
+  </nav>
   <main>
     <h1 class="big name">cloakroom</h1>
     <p class="say"><span class="line">one safe place for my keys and passwords</span><span class="line">they were in notes before - hard to maintain</span></p>
+    <p class="get">
+      <a class="button" href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg">download for Mac</a>
+      <span class="facts" data-download="download.json">Apple silicon, macOS 26 or later</span>
+    </p>
 
     <figure class="stage">
       <iframe class="window live" src="live/" title="cloakroom, running with made-up accounts"></iframe>
@@ -48,14 +52,32 @@
         </div>
       </div>
       <div class="row">
+        <h2>to install</h2>
+        <div>
+          <p>you need a Mac with Apple silicon and macOS 26 or later</p>
+          <ol class="steps">
+            <li><a href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg">download it</a>, open the disk image and drag cloakroom into Applications</li>
+            <li>open cloakroom - macOS says it could not verify the app, press Done</li>
+            <li>open System Settings, go to Privacy &amp; Security and press Open Anyway</li>
+            <li>open cloakroom again - if macOS offers the command line developer tools, accept, then open it once more</li>
+            <li>press Make my vault - Finder shows a recovery key: move that file off your Mac, then delete it there</li>
+            <li>the page opens in your browser - press Open with Touch ID</li>
+          </ol>
+          <p>it is not signed with Apple, so macOS asks once - that is steps 2 and 3</p>
+          <p>no automatic updates yet - download it again and drag it over the old one, your vault stays</p>
+          <p class="sum" data-sha256></p>
+        </div>
+      </div>
+      <div class="row">
         <h2>where it is</h2>
         <div>
-          <p>runs on my Mac today</p>
-          <p>the code is not public yet</p>
+          <p>early - I use it on my own Mac</p>
+          <p>the repo is private for now</p>
         </div>
       </div>
     </section>
   </main>
+  <footer class="foot">made with love - VK</footer>
 </div>
 </body>
 </html>
