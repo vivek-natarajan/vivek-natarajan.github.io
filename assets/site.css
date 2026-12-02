@@ -77,6 +77,7 @@ main { flex: 1; }
 .term:hover .note, .term:focus-within .note, .term.open .note { visibility: visible; opacity: 1; transition: opacity .14s var(--ease) .15s, visibility 0s .15s; }      /* a beat first: passing over a link shows nothing */
 .term:focus-within .note, .term.open .note { transition-delay: 0s; }
 .term.hush .note { visibility: hidden; opacity: 0; }      /* Escape puts a note away */
+.note .use { display: block; margin-top: .45rem; padding-top: .45rem; border-top: 1px solid rgba(11, 18, 56, .16); }      /* what the project does with it: a line of its own */
 .note .to { display: block; margin-top: .4rem; font-size: .8rem; font-weight: 600; color: var(--wall); }
 @media (hover: none) { .term.open .note .to::after { content: " · press again to open"; } }
 

@@ -104,6 +104,20 @@ class SiteTest(unittest.TestCase):
                 self.assertIsNotNone(named, f"{page.relative_to(HERE)}: this link has no note: {tag}")
                 self.assertIn(named.group(1), notes, f"{page.relative_to(HERE)}: {tag} names a note that is not there")
 
+    def test_a_note_names_cloakroom_when_it_says_what_cloakroom_does(self):
+        # VK, 3 Dec 2026: a note "explains what it is and then suddenly it talks about how cloakroom is going to use
+        # it without giving any context". So a note has two parts: what the thing is, then a line of its own that
+        # says what the project does with it, and that line starts with the project's name.
+        for name in PROJECTS:
+            text = (HERE / name / "index.html").read_text()
+            for tag, note in re.findall(r'(<a\b[^>]*target="_blank"[^>]*>).*?<span class="note"[^>]*>(.*?)</span></span>', text, re.S):
+                use = re.search(r'<span class="use">([^<]+)</span>', note)
+                self.assertIsNotNone(use, f"{name}: the note of {tag} does not say what {name} does with it")
+                self.assertTrue(use.group(1).startswith(name + " "), f"{name}: {use.group(1)!r} must start with the project's name")
+                what = note[:note.index("<span")].strip()
+                self.assertTrue(what, tag)
+                self.assertNotIn(name, what, f"{name}: the first line of a note says what the thing is, nothing about {name}")
+
     def test_a_link_to_another_site_opens_beside_this_page(self):
         # The visitor is in the middle of trying a project: a page about a word they did not know must not replace it.
         for page in PAGES:

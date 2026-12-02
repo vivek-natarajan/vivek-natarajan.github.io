@@ -19,9 +19,9 @@
   </nav>
   <main>
     <h1 class="big name">cloakroom</h1>
-    <p class="say"><span class="line">a vault for your API keys and passwords</span><span class="line">on your Mac, behind your fingerprint</span></p>
+    <p class="say"><span class="line">a vault for your API keys and passwords</span><span class="line">on your Mac, protected by your fingerprint</span></p>
     <p class="get">
-      <span class="term"><a class="button" href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg" aria-describedby="note-get">download for Mac</a><span class="note" id="note-get" role="tooltip">a disk image - open it and drag cloakroom into Applications<span class="to">downloads cloakroom.dmg</span></span></span>
+      <span class="term"><a class="button" href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg" aria-describedby="note-get">download for Mac</a><span class="note" id="note-get" role="tooltip">the cloakroom app as a disk image - open it and drag cloakroom into Applications<span class="to">downloads cloakroom.dmg</span></span></span>
       <span class="facts" data-download="download.json">Apple silicon, macOS 26 or later</span>
     </p>
 
@@ -29,7 +29,7 @@
       <iframe class="window live" src="live/" title="cloakroom, running with made-up accounts"></iframe>
       <figcaption>
         <p><span class="line">this is the real page running in your browser, not a screenshot</span><span class="line">the accounts are made up - nothing you type leaves this page</span></p>
-        <p class="side"><span class="line" data-updated="live.json"></span><span class="term end"><a href="live/" aria-describedby="note-own">open it on its own ↗</a><span class="note" id="note-own" role="tooltip">the same page, full size, with nothing around it</span></span></p>
+        <p class="side"><span class="line" data-updated="live.json"></span><span class="term end"><a href="live/" aria-describedby="note-own">open it on its own ↗</a><span class="note" id="note-own" role="tooltip">this preview on a page of its own, full size</span></span></p>
       </figcaption>
     </figure>
 
@@ -37,9 +37,9 @@
       <div class="row">
         <h2>how it works</h2>
         <div>
-          <p>add your keys by hand, or let it find the ones sitting in <span class="term"><a href="https://support.apple.com/guide/notes/welcome/mac" target="_blank" rel="noopener" aria-describedby="note-notes">Apple Notes</a><span class="note" id="note-notes" role="tooltip">the Notes app on your Mac - your notes are read on your Mac and go nowhere<span class="to">support.apple.com ↗</span></span></span></p>
-          <p>each one is encrypted with <span class="term"><a href="https://age-encryption.org" target="_blank" rel="noopener" aria-describedby="note-age">age</a><span class="note" id="note-age" role="tooltip">a small open-source tool that encrypts files<span class="to">age-encryption.org ↗</span></span></span> - the key that opens them never leaves your Mac's <span class="term"><a href="https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web" target="_blank" rel="noopener" aria-describedby="note-enclave">Secure Enclave</a><span class="note" id="note-enclave" role="tooltip">a sealed part of your Mac's chip that holds keys - they are used there and cannot be copied out<span class="to">support.apple.com ↗</span></span></span></p>
-          <p><span class="term"><a href="https://support.apple.com/guide/mac-help/use-touch-id-mchl16fbf90a/mac" target="_blank" rel="noopener" aria-describedby="note-touch">Touch ID</a><span class="note" id="note-touch" role="tooltip">the fingerprint sensor on your Mac - your Mac password works too<span class="to">support.apple.com ↗</span></span></span> opens the vault - close the page and it locks again</p>
+          <p>add your keys by hand, or let it find the ones sitting in <span class="term"><a href="https://support.apple.com/guide/notes/welcome/mac" target="_blank" rel="noopener" aria-describedby="note-notes">Apple Notes</a><span class="note" id="note-notes" role="tooltip">the Notes app that comes with your Mac<span class="use">cloakroom can look through your notes for keys - on your Mac only, nothing is sent anywhere</span><span class="to">support.apple.com ↗</span></span></span></p>
+          <p>each one is encrypted with <span class="term"><a href="https://age-encryption.org" target="_blank" rel="noopener" aria-describedby="note-age">age</a><span class="note" id="note-age" role="tooltip">a small open-source tool that encrypts files<span class="use">cloakroom uses it to lock every key and password you add</span><span class="to">age-encryption.org ↗</span></span></span> - the key that opens them never leaves your Mac's <span class="term"><a href="https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web" target="_blank" rel="noopener" aria-describedby="note-enclave">Secure Enclave</a><span class="note" id="note-enclave" role="tooltip">a sealed part of your Mac's chip - what is kept there cannot be copied out<span class="use">cloakroom keeps the key to your vault there</span><span class="to">support.apple.com ↗</span></span></span></p>
+          <p><span class="term"><a href="https://support.apple.com/guide/mac-help/use-touch-id-mchl16fbf90a/mac" target="_blank" rel="noopener" aria-describedby="note-touch">Touch ID</a><span class="note" id="note-touch" role="tooltip">the fingerprint sensor on your Mac<span class="use">cloakroom asks for it to open your vault - your Mac password works too</span><span class="to">support.apple.com ↗</span></span></span> opens the vault - close the page and it locks again</p>
         </div>
       </div>
       <div class="row">
@@ -52,18 +52,20 @@
       <div class="row">
         <h2>the name</h2>
         <div>
-          <p>a cloakroom takes your coat and gives you a ticket</p>
-          <p>here the AI holds the ticket - only you can collect the coat</p>
+          <p>a cloakroom keeps your coat and gives you a ticket</p>
+          <p>bring the ticket back and the coat is yours again</p>
+          <p>here the coats are your keys and passwords, and your AI gets the tickets</p>
+          <p>with a ticket it can use a key, never see it - only you can take one out and look</p>
         </div>
       </div>
       <div class="row">
         <h2>to install</h2>
         <div>
-          <p>you need a Mac with <span class="term"><a href="https://support.apple.com/en-us/116943" target="_blank" rel="noopener" aria-describedby="note-silicon">Apple silicon</a><span class="note" id="note-silicon" role="tooltip">a Mac with an Apple chip: M1 or newer<span class="to">support.apple.com ↗</span></span></span> and macOS 26 or later</p>
+          <p>you need a Mac with <span class="term"><a href="https://support.apple.com/en-us/116943" target="_blank" rel="noopener" aria-describedby="note-silicon">Apple silicon</a><span class="note" id="note-silicon" role="tooltip">Apple's own chips: M1 or newer<span class="use">cloakroom runs only on a Mac that has one</span><span class="to">support.apple.com ↗</span></span></span> and macOS 26 or later</p>
           <ol class="steps">
             <li><span class="term"><a href="https://github.com/vivek-natarajan/vivek-natarajan.github.io/releases/download/cloakroom-mac/cloakroom.dmg" aria-describedby="note-get-step">download it</a><span class="note" id="note-get-step" role="tooltip">the same file as the button at the top<span class="to">downloads cloakroom.dmg</span></span></span>, open it and drag cloakroom into Applications</li>
             <li>open cloakroom - macOS says it cannot verify the app, press Done</li>
-            <li>open System Settings, go to <span class="term"><a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac" target="_blank" rel="noopener" aria-describedby="note-anyway">Privacy &amp; Security</a><span class="note" id="note-anyway" role="tooltip">Apple's own guide to opening an app it has not checked<span class="to">support.apple.com ↗</span></span></span> and press Open Anyway</li>
+            <li>open System Settings, go to <span class="term"><a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac" target="_blank" rel="noopener" aria-describedby="note-anyway">Privacy &amp; Security</a><span class="note" id="note-anyway" role="tooltip">Apple's guide to opening an app that Apple has not checked<span class="use">cloakroom is not signed with Apple yet, so your Mac asks once</span><span class="to">support.apple.com ↗</span></span></span> and press Open Anyway</li>
             <li>open cloakroom again - if macOS offers the command line developer tools, accept, then open it once more</li>
             <li>press Make my vault - it shows a recovery key: move that file off your Mac, then delete it there</li>
             <li>the page opens in your browser - press Open with Touch ID</li>

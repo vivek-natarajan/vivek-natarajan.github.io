@@ -7,7 +7,7 @@ VK's personal site: small tools VK builds. Each project runs on its own page, so
 - **A live preview** (`cloakroom/live/`): the project's own repository builds this folder and pushes it here. This site does not edit it. `cloakroom/live.json` holds the day the preview last changed.
 - **A download** (`cloakroom/download.json`): the project writes this file when it publishes something to download. It holds the version, date, size, checksum, the oldest macOS it runs on, and the link. The file to download is not in this folder: it is an asset of a release of this repository (`cloakroom-mac`), and a new one takes the place of the old one, so the link stays the same.
 - **The footer**: every page ends the same way: a line across the page, and under it who made the site and the site's name. No page has a name at the top; a project's page leads back to the home page by the site's name. A page is at least as tall as the window, so the footer sits at the bottom.
-- **A link with a note**: every link says what it opens before you open it. The note shows when the pointer rests on the link or the keyboard reaches it, and Escape puts it away. A finger cannot hover: on a touch screen the first press on a link to another site shows its note, and the second opens it. A link to another site opens beside the page. One kind of link has no note: a project's card on the home page, because the card is already a running preview.
+- **A link with a note**: every link says what it opens before you open it. A note for a link to another site has two parts: what the thing is, then a line of its own that starts with the project's name and says what the project does with it. The note shows when the pointer rests on the link or the keyboard reaches it, and Escape puts it away. A finger cannot hover: on a touch screen the first press on a link to another site shows its note, and the second opens it. A link to another site opens beside the page. One kind of link has no note: a project's card on the home page, because the card is already a running preview.
 
 ## Run it
 
@@ -61,6 +61,6 @@ The words are VK's, in short lines. They say what a project does for the person 
 
 ## Status
 
-2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. cloakroom for Mac can be downloaded from its page. 12 checks pass.
+2 Dec 2026: published at https://vivek-natarajan.github.io/ with GitHub Pages, from the `main` branch of the repository `vivek-natarajan.github.io`. The two pages and the cloakroom preview work in light and dark and at phone width. cloakroom for Mac can be downloaded from its page. 13 checks pass.
 
-3 Dec 2026: simpler words on both pages, links with notes, and a new footer, after VK read the live site.
+3 Dec 2026: simpler words on both pages, links with notes, and a new footer, after VK read the live site. Then, from VK's next notes: the story of the name told in full, "protected by your fingerprint" in the tagline, and notes in two parts.
