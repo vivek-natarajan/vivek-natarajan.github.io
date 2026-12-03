@@ -60,7 +60,7 @@ main { flex: 1; }
 /* The one big line of a page. */
 .big { width: fit-content; margin: clamp(2.5rem, 8vw, 6.5rem) 0 0; font-size: clamp(4.2rem, 17vw, 13.5rem); font-weight: 800; line-height: .82; letter-spacing: -.028em; }      /* tight, and no two letters touch */
 .big.name { font-size: clamp(3.4rem, 12.5vw, 9.5rem); }
-.say { margin: clamp(1.4rem, 3.2vw, 2.4rem) 0 0; max-width: 46rem; font-size: clamp(1.15rem, 2.1vw, 1.5rem); line-height: 1.3; }
+.say { margin: clamp(1.4rem, 3.2vw, 2.4rem) 0 0; max-width: 36rem; font-size: clamp(1.15rem, 2.1vw, 1.5rem); line-height: 1.3; }
 /* Short lines, one thought each. A line that wraps on a phone still reads as one line: the next one starts lower. */
 .line { display: block; }
 .line + .line { margin-top: .32em; }
@@ -96,30 +96,6 @@ main { flex: 1; }
    The miniature is a picture you press to open the project: it takes no clicks itself. */
 .works { list-style: none; margin: clamp(3rem, 8vw, 6rem) 0 0; padding: 0; display: grid; gap: clamp(3.5rem, 9vw, 7rem); }
 .work { position: relative; display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(13rem, 1fr); gap: clamp(1.4rem, 3.2vw, 2.8rem); align-items: end; }
-.work > .mini { grid-column: 1; grid-row: 1; }
-.work > .label { grid-column: 2; grid-row: 1; }
-
-/* A project's own small pieces, running, laid around its window like slips of paper pinned beside it. The project
-   builds them and lists them (live/components.json); this page only frames what is listed (site.js). Each is the
-   project's real code: press one and it does what it does in the project. They sit over the same place as the
-   window, mostly off its edges, so the window stays readable. Pressing a piece plays it; pressing anywhere else on
-   the card still opens the project. */
-.parts { grid-column: 1; grid-row: 1; align-self: stretch; position: relative; z-index: 2; pointer-events: none; }
-.parts:empty { display: none; }
-.part { position: absolute; width: calc(var(--pw) * var(--pk, .8) * 1px); height: calc(var(--ph) * var(--pk, .8) * 1px); overflow: hidden; background: var(--paper); box-shadow: 6px 6px 0 var(--shade); pointer-events: auto; }
-.part iframe { display: block; width: calc(var(--pw) * 1px); height: calc(var(--ph) * 1px); border: 0; transform-origin: 0 0; transform: scale(var(--pk, .8)); }
-.part:nth-child(1) { left: -2.2rem; bottom: calc(var(--ph) * var(--pk, .8) * -.38px); }
-.part:nth-child(2) { right: calc(var(--pw) * var(--pk, .8) * -.4px); top: calc(var(--ph) * var(--pk, .8) * -.42px); }
-.part:nth-child(3) { right: 5%; bottom: calc(var(--ph) * var(--pk, .8) * -.62px); }
-.part:nth-child(4) { left: 8%; top: calc(var(--ph) * var(--pk, .8) * -.6px); }
-.part:nth-child(n+5) { display: none; }      /* four places around a window; a fifth piece waits for a place */
-/* Where the window fills the width there is no room around it: the pieces line up under the card. */
-@media (max-width: 70rem) {
-  .work > .mini, .work > .label { grid-column: auto; grid-row: auto; }
-  .parts { grid-column: 1 / -1; grid-row: auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.1rem 1.3rem; margin-top: .6rem; pointer-events: auto; }
-  .part, .part:nth-child(n) { position: static; display: block; }
-  .part:nth-child(2) { order: 1; }      /* the small square one goes last, beside a short one */
-}
 .mini { position: relative; aspect-ratio: 16 / 10; overflow: hidden; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 .mini iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; transform: scale(var(--k, .5)); pointer-events: none; }
 .work:hover .mini, .work:focus-within .mini { transform: translate(-4px, -4px); box-shadow: calc(var(--drop) + 4px) calc(var(--drop) + 4px) 0 var(--shade); }
