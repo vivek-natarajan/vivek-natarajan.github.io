@@ -699,6 +699,7 @@ body.adding .brand { flex: 1; }
     "POST /api/scan": importIsOff,
     "POST /api/import": importIsOff,
     "POST /api/paste": pasteIsOff,
+    "POST /api/copied": () => answer(200, { secrets: [] }),     // only the Mac app sends what you copied
     "GET /api/agents": agents,
     "POST /api/agents": connectIsOff,
   };
@@ -2045,6 +2046,12 @@ function discard() {
 // cloakroom reads it on this Mac (cloakroom.py, read_paste) and fills the new account. Lines like KEY=value are a
 // .env file with several accounts: Import reads them and lists them to tick.
 async function pasteIn(text) {
+  const copy = copies.get(await fingerprint(text) || "-");
+  if (copy) {
+    if (!copy.added) toast("Adding what you copied…");
+    const added = await copy.wait;
+    if (added.length) return showAutoAdded(added);
+  }
   const envLines = text.match(/^\s*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=\s*\S/gm) || [];
   if (envLines.length >= 3) return setAdding(true, { importing: text });
   const before = draft ? draft.read() : null;
@@ -2079,6 +2086,45 @@ async function pasteIn(text) {
     : d.by === "model" ? `Filled in ${plural(n, "value")} and the details. Check what is dotted, then add.`
     : `Filled in ${plural(n, "value")}. Give it a product and a name, then add.`);
   if (before && account.filled(before)) toast("Filled in from the new paste.", false, { label: "Undo", run: () => setAdding(true, { draft: before }) });
+}
+// What you copied in another app, which the Mac window (window.swift) hands to the page while it is open (VK, 4 Dec
+// 2026: "whenever something is copied we do a quick pass ... and we auto add", then "Auto add with a tag attached, so
+// I know that it was auto-added"). cloakroom adds it only when it holds a key that is not in cloakroom yet, as one
+// account in the group Auto-added; take the group off once you have looked at it. Copy, then paste the same text here,
+// and cloakroom shows the account it added instead of a second new one: `copies` keeps a fingerprint of each copied
+// text (never the text) and what it added.
+const copies = new Map();
+const fingerprint = async text => !crypto.subtle ? "" : [...new Uint8Array(await crypto.subtle.digest("SHA-256",
+  new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, "0")).join("");
+window.cloakroomCopied = async text => {
+  if (!state.valuesOn || !state.session || typeof text !== "string" || !text.trim()) return;
+  const mark = await fingerprint(text);
+  const copy = { added: null };
+  copy.wait = new Promise(done => { copy.done = done; });
+  if (mark) copies.set(mark, copy);
+  if (copies.size > 20) copies.delete(copies.keys().next().value);
+  let r;
+  try { r = await api("POST", { text }, "/api/copied"); } catch (e) { return copy.done(copy.added = []); }
+  copy.done(copy.added = r.ok && r.data.secrets ? r.data.secrets : []);
+  if (!r.ok) return toast(`Could not auto-add what you copied. ${r.data.error || ""}`.trim(), true);
+  if (!copy.added.length) return;
+  state.secrets = state.secrets.concat(copy.added);
+  // Not under your hands: an edit you are typing in the list is drawn again once you leave it.
+  const editing = document.activeElement?.closest?.("#list input, #list textarea");
+  editing ? editing.addEventListener("blur", () => render(), { once: true }) : render();
+  showPlain();
+  toast(`Auto-added ${copy.added[0].account} from what you copied.`);
+};
+// The account cloakroom added from the same text you just pasted: show it, in place of a second new one.
+function showAutoAdded(added) {
+  const s = added[0], key = keyOf(s.client, s.product, s.account);
+  if (state.adding) setAdding(false);
+  state.q = ""; $("#search").value = ""; state.stay.clear();
+  const fresh = accounts().find(a => a.key === key);
+  if (!fresh || !inView(fresh, "")) state.filter = noFilter();
+  render();
+  document.getElementById(`n-${slug(key)}`)?.scrollIntoView({ block: "center", behavior: calm() });
+  toast(`${s.account} is in already: cloakroom added it when you copied it. It is in Auto-added.`);
 }
 // Text typed into a field, quickly, as a typewriter would: all the fields at once, in about a fifth of a second.
 // If you type in the field meanwhile, it stops and leaves your words; then it says false.
