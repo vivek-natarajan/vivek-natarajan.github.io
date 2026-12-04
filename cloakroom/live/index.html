@@ -380,11 +380,47 @@ button.val:hover .bar { background: var(--sub); }
 .draft input.envname { width: 100%; height: var(--row); cursor: text; }
 .draft input.envname:placeholder-shown { color: var(--faint); }
 .draft .another { margin: .35rem 0 0; }
+.draft input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .draft-foot { justify-content: flex-start; gap: .5rem 1rem; margin-top: 1rem; }
 .draft-say { flex: 1 1 16rem; margin: 0; font-size: var(--small); color: var(--muted); }
 .draft-say.bad { color: var(--red); }
 .field-problem { display: block; margin: .15rem 0 .3rem; list-style: none; }
 .draft .line + .field-problem { margin-left: 12.3rem; }
+/* While you add, Add is the only thing on the page (VK, 4 Dec 2026: "I'm losing focus when I'm adding this"). */
+body.adding #list, body.adding .foot, body.adding .finder, body.adding #share-btn, body.adding #names-only { display: none; }
+body.adding .brand { flex: 1; }
+.adding-view { padding-top: .6rem; }
+/* The slip: ruled paper for a paste. The paste shows as its shape only, every word a grey bar; a value found is ink. */
+.slip-box { margin: 0 0 1.8rem; }
+.slip { position: relative; overflow: hidden; padding: .2rem 1.3rem .7rem; background: var(--paper); border: 1px solid var(--edge); outline: none; }
+.slip:focus { border-color: var(--ink); }
+.slip .rule { display: flex; align-items: flex-end; gap: .45em; height: 1.8rem; padding-bottom: .4rem; overflow: hidden; border-bottom: 1px solid var(--line); }
+.slip .word { flex: none; height: .6rem; background: color-mix(in srgb, var(--edge) 55%, transparent); transition: background-color .3s ease; }
+.slip .word.found { background: var(--ink); }
+.slip.full .word { transform-origin: left; animation: arrive .2s ease-out var(--at, 0ms) both; }
+@keyframes arrive { from { opacity: 0; transform: scaleX(.2); } }
+.slip .ask { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; padding: 1rem; text-align: center;
+  background: color-mix(in srgb, var(--paper) 80%, transparent); }
+.slip .ask p { margin: 0; }
+.slip .big { font: 400 var(--large)/1.3 var(--serif); }
+.slip .keys { display: flex; gap: .3rem; }
+.slip .keys kbd { min-width: 2.1rem; color: var(--ink); padding: .2rem .5rem; font-size: .9375rem; text-align: center; border: 1px solid var(--ink); border-bottom-width: 3px; }
+.slip .why { max-width: 30rem; font-size: var(--small); color: var(--muted); }
+.adding-view:has(.draft) .slip .why { display: none; }
+.adding-view:has(.draft) .slip .ask { grid-auto-flow: column; align-items: center; gap: 1rem; }
+.slip .more { position: absolute; right: 1.3rem; bottom: .15rem; margin: 0; font-size: var(--small); color: var(--faint); }
+.slip-say { min-height: 1.3rem; margin: .55rem 0 0; font-size: var(--small); color: var(--muted); }
+.slip-say.bad { color: var(--red); }
+/* While Apple's model reads the paste, a line runs down the slip. It stops when the model has answered. */
+.slip.reading::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent calc(100% - 3.5rem), color-mix(in srgb, var(--ink) 10%, transparent) calc(100% - 1px), var(--ink) calc(100% - 1px));
+  animation: scan 1.3s cubic-bezier(.45, 0, .25, 1) infinite; }
+@keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+.paste-or { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.8rem; margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .slip.full .word { animation: none; }
+  .slip.reading::after { animation: none; transform: none; background: none; border-bottom: 2px solid var(--ink); }
+}
 @media (pointer: coarse) {
   .draft .btn, .draft .link, .draft .icon, .draft .chip, .draft .group { min-height: 44px; }
 }
@@ -842,7 +878,7 @@ async function load() {
   // Add opens on the paste box: VK's usual move is Add, then ⌘V (4 Dec 2026). Focus on Name sent an email, keys and
   // all, into a label in plain view.
   // Add opens the new account with the cursor on it, so ⌘V right away fills it (VK's usual move: Add, then ⌘V).
-  $("#add-btn").addEventListener("click", () => { if (state.adding) return draft ? discard() : setAdding(false); setAdding(true); $("#draft")?.focus(); });
+  $("#add-btn").addEventListener("click", () => { if (state.adding) return draft ? discard() : setAdding(false); setAdding(true); slip?.focus(); });
   $("#share-btn").addEventListener("click", () => setSharing(!state.sharing));
   $("#lock-pad").replaceChildren(padlock(false));
   $("#open-btn").replaceChildren(icon("finger"), "Open with Touch ID");
@@ -1728,14 +1764,84 @@ function sayNext(button, open, label) {
 // with Undo.
 let draft = null;                                    // the open new account: { read(), say(text, bad) }
 
+// While you add, Add is the only thing on the page (VK, 4 Dec 2026: "when I click on Add Account, everything goes away
+// ... Don't show the list every time ... I'm losing focus when I'm adding this"). The list, the search field and the
+// footer go; Cancel at the top brings them back. `how.pasted`: the text of a paste, for the slip.
 function renderAdding(how = {}) {
   const box = $("#adding");
   sayNext($("#add-btn"), state.adding, state.adding ? "Cancel" : "Add");
   draft = null;
+  slip = null;
+  focusOnAdding(state.adding);
   if (!state.adding) { box.replaceChildren(); return; }
   if (how.importing !== undefined) return renderImport(box, how.importing);
-  box.replaceChildren(newAccount(how.draft || { groups: groupsHere() }, how.say));
-  layDown(box.firstChild);
+  const form = how.draft || how.typing || how.pasted !== undefined;
+  slip = pasteSlip(how.pasted || "", form ? 3 : 6);
+  const view = el("div", { class: "adding-view", onkeydown: e => {
+    if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); discard(); } } }, slip.node);
+  view.append(form ? newAccount(how.draft || { groups: groupsHere() }, how.say)
+    : el("p", { class: "paste-or" },
+        el("button", { class: "link", type: "button", onclick: () => { setAdding(true, { typing: true }); draft?.focus(); } }, "Type it in instead"),
+        el("button", { class: "link", type: "button", onclick: () => setAdding(true, { importing: "" }) }, "Import several from Notes or a file")));
+  box.replaceChildren(view);
+  layDown(view);
+}
+function focusOnAdding(on) {
+  if (document.body.classList.contains("adding") === on) return;
+  document.body.classList.toggle("adding", on);
+  if (on && state.sharing) setSharing(false);       // its button goes away with the list, so the slip goes too
+  if (on && state.panel) closePanel();
+  window.scrollTo({ top: 0 });
+  if (!on && !stillness()) $("#list").animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: EASE });
+}
+
+// The slip, where a paste lands. Empty, it is ruled paper that asks for a paste. With a paste it shows the paste's
+// shape, every word blacked out, so nothing of it can be read on the screen. A bar's width comes from its place on
+// the line, never from its word, so a bar says nothing about a password's length (the list's rule: a hidden value
+// says nothing about itself). The words cloakroom's rules found as values turn to ink. While Apple's model reads it,
+// a line runs down the slip; it stops when the model has answered (Interface Lineage, "No theater": the motion runs
+// only while the work does). The slip keeps the words only until found() has marked them.
+let slip = null;
+const WORD_WIDTHS = [2.5, 4, 3, 5.5, 2, 3.5, 4.5, 3];
+function pasteSlip(text, rows) {
+  const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+  const shown = lines.slice(0, 9);
+  let words = [];
+  const rules = el("div", { class: "rules", "aria-hidden": "true" },
+    Array.from({ length: Math.max(rows, shown.length) }, (_, i) => el("div", { class: "rule" },
+      (shown[i] || "").split(/\s+/).filter(Boolean).slice(0, 14).map((w, j) => {
+        const bar = el("span", { class: "word" });
+        bar.style.width = `${WORD_WIDTHS[(i * 3 + j * 5) % WORD_WIDTHS.length]}em`;
+        bar.style.setProperty("--at", `${i * 28 + j * 6}ms`);
+        words.push({ bar, w });
+        return bar;
+      }))));
+  const say = el("p", { class: "slip-say", role: "status" });
+  const node = el("div", { class: "slip" + (text ? " full" : " empty"), id: "slip", tabindex: "-1",
+                           "aria-label": text ? "Your paste, hidden" : "Paste an email or a note here" },
+    rules,
+    text ? null : el("div", { class: "ask" },
+      el("p", { class: "big", text: "Paste an email or a note" }),
+      el("p", { class: "keys" }, el("kbd", { text: "⌘" }), el("kbd", { text: "V" })),
+      el("p", { class: "why", text: "cloakroom finds the keys in it and fills in the account. It is read on this Mac only." })),
+    lines.length > shown.length ? el("p", { class: "more", text: `and ${plural(lines.length - shown.length, "more line")}` }) : null);
+  return {
+    node: el("div", { class: "slip-box" }, node, say),
+    focus: () => node.focus(),
+    say: (message, bad) => { say.textContent = message; say.classList.toggle("bad", !!bad); },
+    // A word is a value when it is one, or a piece of one with spaces in it, after quotes and stops come off its
+    // ends. A long value may be glued to the word before it. Then the words are let go.
+    found: values => {
+      const pieces = new Set(values.flatMap(v => (v || "").split(/\s+/)).filter(Boolean));
+      const long = values.filter(v => v && v.length >= 8 && !/\s/.test(v));
+      words.forEach(({ bar, w }) => {
+        const bare = w.replace(/^[("'<[]+|[)"'>\],.;:!?]+$/g, "");
+        if (pieces.has(w) || pieces.has(bare) || long.some(v => w.includes(v))) bar.classList.add("found");
+      });
+      words = [];
+    },
+    reading: on => node.classList.toggle("reading", on),
+  };
 }
 
 function newAccount(data, said) {
@@ -1793,11 +1899,13 @@ function newAccount(data, said) {
     row.name = el("input", { class: "inline envname", maxlength: "64", autocomplete: "off", spellcheck: "false",
                              placeholder: "NAME_IN_CODE", "aria-label": `Name in code of value ${n}`, title: "Your code reads the value by this name" });
     row.role.value = c.role || "";
+    row.rule = row.role.value;                       // what cloakroom called it, so a better name may replace it
     row.value.value = c.value || "";
     row.name.value = c.name || "";
     // A username, an address or an ID is shown, as the list shows it; a secret is the ink bar.
     const kind = () => { row.value.type = /\b(user ?name|user|login|e-?mail|url|host|server|port|id|sid)\b/i.test(row.role.value) ? "text" : "password"; };
     kind();
+    row.kind = kind;
     row.role.addEventListener("input", () => { autoName(row); kind(); clear(row.role); });
     row.value.addEventListener("input", () => clear(row.value));
     row.name.addEventListener("input", () => { row.touched = true; clear(row.name); });
@@ -1817,7 +1925,7 @@ function newAccount(data, said) {
 
   const say = el("p", { class: "draft-say", id: "draft-say", role: "status" });
   const tell = (text, bad) => { say.textContent = text; say.classList.toggle("bad", !!bad); };
-  tell(said || "Paste an email or a note anywhere here (⌘V) to fill it in, or type it.");
+  tell(said || "");
 
   // An error sits under its own field, tied to it, and the cursor goes there (VK's kits, 4 Dec 2026: "MUST show
   // errors next to where the action happens").
@@ -1873,10 +1981,36 @@ function newAccount(data, said) {
     showPlain();
   }
 
+  // A paste fills the new account in two steps: the values the rules found, at once, each drawn as its ink bar;
+  // then what Apple's model read, typed into the fields that are still empty and underlined with dots.
+  function values(list) {
+    rows.splice(0).forEach(r => r.box.remove());
+    (list.length ? list : [{}]).forEach((c, i) => {
+      const row = addLine(c);
+      if (c.value && !stillness()) row.value.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
+                                                     { duration: 240, delay: 120 + i * 90, easing: EASE, fill: "backwards" });
+    });
+  }
+  function names(d) {
+    for (const c of d.credentials || []) {
+      const row = rows.find(r => r.value.value === c.value);
+      if (row && row.role.value === row.rule && c.role !== row.rule) { row.role.value = row.rule = c.role; row.kind(); }
+    }
+    // A website read from the paste stays when you change the product, as one you typed would.
+    if (d.url && !f.url.value.trim()) urlTyped = true;
+    const typing = ["product", "url", "account", "description"].filter(k => d[k] && !f[k].value.trim()).map(k => typeInto(f[k], d[k]).then(typed => {
+      if (typed && d.by === "model") { f[k].classList.add("guessed"); f[k].title = "cloakroom read this from your paste. Check it."; }
+      if (k !== "description") fit(f[k]); else fitHeight(f.description);
+    }));
+    return Promise.all(typing).then(() => {
+      if (!f.url.value) { f.url.value = urls.get(f.product.value.trim()) || ""; fit(f.url); }
+      rows.forEach(autoName);
+    });
+  }
+
   const form = el("form", { class: "draft", id: "draft", tabindex: "-1", autocomplete: "off",
                             "aria-label": "New account. Paste an email or a note, or type it.",
-                            onsubmit: e => { e.preventDefault(); submit(); },
-                            onkeydown: e => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); discard(); } } });
+                            onsubmit: e => { e.preventDefault(); submit(); } });
   form.append(el("section", { class: "section" },
     el("div", { class: "section-head" }, el("h2", {}, f.product), el("span", { class: "head-url" }, f.url),
       el("span", { class: "n", text: "New account" })),
@@ -1890,7 +2024,8 @@ function newAccount(data, said) {
         el("button", { class: "btn primary", type: "submit" }, "Add account"))))),
     el("datalist", { id: "a-roles" }, ROLES.map(v => el("option", { value: v }))));
   queueMicrotask(() => fitHeight(f.description));
-  draft = { read, filled, say: tell, focus: () => (data.product || data.account ? f.account : f.product).focus() };
+  draft = { read, filled, values, names, say: tell,
+            focus: () => (f.product.value.trim() ? f.account : f.product).focus() };
   return form;
 }
 
@@ -1909,21 +2044,53 @@ async function pasteIn(text) {
   const envLines = text.match(/^\s*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=\s*\S/gm) || [];
   if (envLines.length >= 3) return setAdding(true, { importing: text });
   const before = draft ? draft.read() : null;
-  if (!draft) setAdding(true, { say: "Reading it…" });
-  else draft.say("Reading it…");
+  setAdding(true, { pasted: text, draft: { groups: before ? before.groups : groupsHere() } });
+  const here = slip, account = draft;              // a newer paste takes both over: this one then stops
+  // If the paste cannot be read, the account you had open comes back as it was, with the reason under the slip.
+  const failed = message => {
+    if (slip !== here) return;
+    here.found([]);
+    if (before && account.filled(before)) setAdding(true, { draft: before });
+    slip.say(message, true);
+  };
+  here.focus();
+  here.say("Looking for the keys…");
   let r;
-  try { r = await api("POST", { text }, "/api/paste"); } catch (e) { draft?.say(e.message, true); return; }
-  if (!r.ok) { draft?.say(r.data.error || `Could not read it (error ${r.status}). Try again.`, true); return; }
-  const d = r.data, n = d.credentials.length;
-  setAdding(true, {
-    draft: { product: d.product, url: d.url, account: d.account, description: d.description,
-             groups: before ? before.groups : groupsHere(), lines: d.credentials,
-             guessed: d.by === "model" ? ["product", "url", "account", "description"] : [] },
-    say: !n ? "No keys or passwords in that. Put each value in its own line."
-      : d.by === "model" ? `Filled in ${plural(n, "value")} from your paste. Check what is dotted, then add.`
-      : `Filled in ${plural(n, "value")}. Give it a product and a name, then add.` });
-  draft.focus();
-  if (before && draft.filled(before)) toast("Filled in from the new paste.", false, { label: "Undo", run: () => setAdding(true, { draft: before }) });
+  try { r = await api("POST", { text, names: false }, "/api/paste"); } catch (e) { return failed(e.message); }
+  if (slip !== here) return;
+  if (!r.ok) return failed(r.data.error || `Could not read it (error ${r.status}). Try again.`);
+  const n = r.data.credentials.length;
+  here.found(r.data.credentials.map(c => c.value));
+  account.values(r.data.credentials);
+  here.reading(true);
+  here.say(`${n ? `Found ${plural(n, "value")}.` : "No keys or passwords in it."} Reading the product, the name and a note…`);
+  let full = null;
+  try { full = await api("POST", { text }, "/api/paste"); } catch (e) { /* the values are in; the rest is yours */ }
+  if (slip !== here) return;
+  here.reading(false);
+  const d = full && full.ok ? full.data : r.data;
+  await account.names(d);
+  if (document.activeElement === here.node.firstChild) account.focus();
+  here.say(!n ? "No keys or passwords in that. Put each value in its own line."
+    : d.by === "model" ? `Filled in ${plural(n, "value")} and the details. Check what is dotted, then add.`
+    : `Filled in ${plural(n, "value")}. Give it a product and a name, then add.`);
+  if (before && account.filled(before)) toast("Filled in from the new paste.", false, { label: "Undo", run: () => setAdding(true, { draft: before }) });
+}
+// Text typed into a field, quickly, as a typewriter would: all the fields at once, in about a fifth of a second.
+// If you type in the field meanwhile, it stops and leaves your words; then it says false.
+function typeInto(node, text) {
+  if (stillness()) { node.value = text; return Promise.resolve(true); }
+  return new Promise(done => {
+    const step = Math.max(1, Math.ceil(text.length / 12));
+    let at = 0;
+    const tick = () => {
+      if (node.value !== text.slice(0, at)) return done(false);
+      at = Math.min(text.length, at + step);
+      node.value = text.slice(0, at);
+      at < text.length ? requestAnimationFrame(tick) : done(true);
+    };
+    tick();
+  });
 }
 document.addEventListener("paste", e => {
   if (e.defaultPrevented || !state.valuesOn || document.body.classList.contains("locked")) return;
@@ -2234,7 +2401,7 @@ search.addEventListener("keydown", e => {
 // "/" from anywhere outside a field: go to Find and see the groups and products.
 document.addEventListener("keydown", e => {
   const typing = e.target.closest && e.target.closest("input, textarea, select");
-  if (e.key !== "/" || typing || document.body.classList.contains("locked")) return;
+  if (e.key !== "/" || typing || state.adding || document.body.classList.contains("locked")) return;
   e.preventDefault();
   search.focus();
   openPanel();
