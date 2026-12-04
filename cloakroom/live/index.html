@@ -123,7 +123,7 @@ svg.i .lid, svg.i .go { transition: transform .16s cubic-bezier(.16, 1, .3, 1); 
 @media (prefers-reduced-motion: reduce) {
   .tag.thump, .val.cover .bar, svg.drawn path, svg.padlock.jolt, svg.padlock.jolt .click { animation: none; }
   svg.drawn path { stroke-dashoffset: 0; }
-  svg.padlock .shackle, svg.i .lid, svg.i .go, .toast { transition: none; }
+  svg.padlock .shackle, svg.i .lid, svg.i .go, .toast, .top .btn svg.i, .acts, .line > .icons, .envname { transition: none; }
 }
 svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
 
@@ -173,6 +173,12 @@ main { padding-top: .6rem; }
 .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; background: var(--paper); border: 1px solid var(--edge); cursor: pointer; }
 .btn:hover { background: var(--soft); border-color: var(--ink); }
 .top .btn { min-height: 2.8rem; }                 /* as tall as the search field beside it */
+/* The Add button says what the next press does (VK, 3 Dec 2026: "the plus should get converted into a cross ...
+   everything should flow"). Its plus turns into a cross and Add becomes Cancel. It keeps one width, so nothing moves. */
+.top .btn .label { display: inline-block; text-align: left; }
+#add-btn .label { min-width: 6ch; }
+.top .btn svg.i { transition: transform .24s cubic-bezier(.16, 1, .3, 1), opacity .16s ease; }
+#add-btn[aria-expanded="true"] svg.i { transform: rotate(45deg); }
 .btn.primary, .btn.primary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .btn:disabled { opacity: .55; cursor: default; }
 .banner { margin: 0 0 1.4rem; padding: .7rem .9rem; border: 1px solid var(--red); }
@@ -187,9 +193,24 @@ main { padding-top: .6rem; }
 /* ---------------------------------------------------------------- a product's section */
 .section { border-top: 2px solid var(--ink); }
 .section + .section { margin-top: 2rem; }
-.section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; padding: .45rem 0 .4rem; border-bottom: 1px solid var(--line); }
+.section-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; padding: .45rem 0 .4rem; border-bottom: 1px solid var(--line); }
 .section-head h2 { margin: 0; font: 400 var(--large)/1.3 var(--serif); overflow-wrap: anywhere; }
 .section-head h2.none { color: var(--muted); }
+.inline.product-name { width: auto; max-width: 100%; margin-left: -.4rem; font: 400 var(--large)/1.3 var(--serif); }
+.head-url { display: inline-flex; align-items: center; gap: .1rem; }
+.inline.product-url { width: auto; height: 1.5rem; font-size: var(--small); color: var(--muted); }
+.inline.product-url::placeholder { color: var(--faint); }
+.head-url .open { padding: 0 .25rem; font-size: var(--small); color: var(--muted); text-decoration: none; }
+.head-url .open:hover { color: var(--ink); }
+/* An account's foot: what you can do with it, which comes in while the row is in use. */
+.acct-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .3rem 1rem; margin-top: .2rem; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; opacity: 0; transition: opacity .16s ease; }
+.acct:hover .acts, .acct:focus-within .acts, .acts.on { opacity: 1; }
+@media (hover: none) { .acts { opacity: 1; } }
+.act { display: inline-flex; align-items: center; gap: .35rem; min-height: 1.6rem; padding: 0 .6rem; font-size: var(--small); color: var(--sub); background: var(--paper); border: 1px solid var(--line); cursor: pointer; }
+.act:hover { color: var(--ink); border-color: var(--ink); }
+.act svg.i { width: 13px; height: 13px; }
+.inline.move-to { width: auto; height: 1.6rem; font-size: var(--small); border-color: var(--ink); }
 .section-head .url { display: inline-flex; align-items: center; min-height: 1.5rem; font-size: var(--small); color: var(--muted); overflow-wrap: anywhere; }
 .section-head .url:hover { color: var(--ink); }
 .section-head .n { margin-left: auto; font-size: var(--small); color: var(--faint); white-space: nowrap; }
@@ -199,14 +220,32 @@ main { padding-top: .6rem; }
 /* ---------------------------------------------------------------- an account: what it is | what it holds
    Left: its name, status, note and groups. Right: a line per value, [ what it is | the value | show · copy · ⋯ ].
    The right column has fixed widths, so labels, values and icons line up down the whole page.                */
-.acct { display: grid; grid-template-columns: minmax(0, 1fr) 34rem; column-gap: 2rem; align-items: start; padding: .6rem 0 .65rem; }
+.acct { display: grid; grid-template-columns: minmax(0, 1fr) 42rem; column-gap: 2rem; align-items: start; padding: .6rem 0 .65rem; }
 .who { min-width: 0; }
 .name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; min-height: var(--row); margin-left: -.4rem; }
 .meta { margin: .1rem 0; font-size: var(--small); color: var(--muted); }
 .meta a { overflow-wrap: anywhere; }
 .group { min-height: 1.5rem; padding: 0 .5rem; font-size: var(--small); color: var(--sub); background: none; border: 1px solid var(--edge); cursor: pointer; }
 .group:hover { color: var(--ink); background: var(--soft); border-color: var(--ink); }
-.line { position: relative; display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) calc(var(--row) * 2); column-gap: .8rem; align-items: start; }
+/* The + beside an account's group chips opens its groups. Faint until the row is in use; always there on a touch screen. */
+.name-line { position: relative; }
+.group.pick { display: inline-flex; align-items: center; gap: .3rem; color: var(--faint); border-color: var(--line); }
+.group.pick svg.i { width: 12px; height: 12px; }
+.acct:not(:hover):not(:focus-within) .group.pick[aria-expanded="false"] { opacity: 0; }
+@media (hover: none) { .acct .group.pick { opacity: 1 !important; } }
+.groups-menu { left: .4rem; right: auto; }
+.menu .moves { padding: .15rem .35rem; }
+.line { position: relative; display: grid; grid-template-columns: 11.5rem auto var(--row) minmax(0, 1fr); column-gap: .8rem; align-items: start; }
+/* While a value's line is in use, its copy button comes in right beside it, and the name your code reads it by at the
+   end (VK, 3 Dec 2026: "show the env name also on hover against each line item ... the copy icon also visible only on
+   hover ... right next to the text box"). A touch screen has no hover: there both stay. The check after a copy stays
+   its full 1.5 seconds. */
+.line > .icons { margin-left: -.55rem; }
+.line > .icons, .envname { opacity: 0; transition: opacity .16s ease; }
+.line:hover > .icons, .line:focus-within > .icons, .line > .icons:has(svg.drawn), .line:hover > .envname, .line:focus-within > .envname { opacity: 1; }
+@media (hover: none) { .line > .icons, .envname { opacity: 1; } }
+.envname { justify-self: start; max-width: 100%; height: var(--row); padding: 0 .3rem; overflow: hidden; font: 400 var(--small)/var(--row) var(--mono); color: var(--muted); text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; cursor: copy; }
+.envname:hover { color: var(--ink); background: var(--soft); }
 .lab { min-width: 0; }
 .val { display: block; width: calc(var(--strip) + .8rem); max-width: calc(100% + .4rem); height: var(--row); margin-left: -.4rem; padding: .3rem .4rem; font: 400 var(--small)/1.3rem var(--mono); }
 /* A hidden value is one line of ink, the same width and height on every row: its size says nothing about the value.
@@ -234,7 +273,7 @@ button.val:hover .bar { background: var(--sub); }
 .tag.thump { animation: thump .3s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes thump { from { opacity: 0; transform: scale(2) rotate(-10deg); } 55% { opacity: 1; transform: scale(.94) rotate(-2deg); } }
 .acct.inactive .inline.title, .acct.inactive .inline.note, .acct.inactive .val { color: var(--faint); }
-.icons { display: grid; grid-template-columns: repeat(2, var(--row)); }
+.icons { display: grid; grid-template-columns: var(--row); }
 .icon { display: inline-grid; place-items: center; width: var(--row); height: var(--row); padding: 0; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .icon:hover { color: var(--ink); background: var(--soft); }
 .icon[aria-expanded="true"], .icon[aria-expanded="true"]:hover { color: var(--paper); background: var(--ink); }
@@ -282,31 +321,19 @@ button.val:hover .bar { background: var(--sub); }
 .add { margin-bottom: 2rem; padding: 1rem 1.2rem 1.1rem; background: var(--paper); border: 1px solid var(--ink); }
 .add h2 { margin: 0 0 .8rem; font: 400 var(--large)/1.3 var(--serif); }
 .shape { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; padding: 0; border: 0; }
-.seg { position: relative; display: flex; align-items: baseline; gap: .5rem; padding: .4rem .8rem; border: 1px solid var(--edge); cursor: pointer; }
+.seg { position: relative; display: flex; flex-direction: column; gap: .1rem; min-width: 11rem; padding: .45rem .8rem; border: 1px solid var(--edge); cursor: pointer; }
 .seg:hover { background: var(--soft); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg .hint { font-size: var(--small); color: var(--muted); }
 .seg:has(input:checked), .seg:has(input:checked):hover { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .seg:has(input:checked) .hint { color: inherit; opacity: .75; }
 .seg:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.add .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem 1rem; }
 .add .span { grid-column: 1 / -1; }
-.add .f, .add .cap { display: block; margin-bottom: .25rem; font-size: var(--small); font-weight: 400; color: var(--muted); }
-.add .cap { display: none; }
+.add .f { display: block; margin-bottom: .25rem; font-size: var(--small); font-weight: 400; color: var(--muted); }
 .add input:not([type=radio]):not([type=checkbox]):not([type=file]):not(.new), .add textarea { width: 100%; padding: .42rem .6rem; background: var(--paper); border: 1px solid var(--edge); }
 .add input:focus-visible, .add textarea:focus-visible { outline: none; border-color: var(--ink); }
 .add textarea { resize: vertical; min-height: 2.4rem; font: 300 .9375rem/1.5 var(--serif); }
 .add .chips { padding-left: 0; font-size: var(--small); font-weight: 400; }
-.add .rows { display: grid; gap: .45rem; }
-.add .row, .add .heads { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr) var(--row); gap: .6rem; align-items: center; }
-.add.names .row, .add.names .heads { grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1.1fr) var(--row); }
-.add .heads { margin: 1rem 0 .3rem; }
-.add:not(.names) .nm { display: none; }
-.add[data-shape="key"] .rm { visibility: hidden; }
-.add[data-shape="key"] .another { display: none; }
-.add .secret-in { position: relative; display: block; }
-.add .secret-in input { padding-right: 2.2rem; }
-.add .secret-in .icon { position: absolute; right: .15rem; bottom: .05rem; }
 .add .foot-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
 .add .foot-row .grow { flex: 1; }
 .problem { color: var(--red); font-size: var(--small); }
@@ -314,10 +341,53 @@ button.val:hover .bar { background: var(--sub); }
 
 /* importing: where to look, then what was found, a row per account with a box to tick */
 .add[data-mode="import"] .manual, .add:not([data-mode="import"]) .importer { display: none; }
+/* The Add form reads top down: the name, what it holds and its value, the product. The rest waits under More details. */
+.add .shape legend:not(.sr) { display: block; width: 100%; margin-bottom: .35rem; padding: 0; }
+.add .f .hint { margin-left: .5rem; color: var(--faint); }
+/* Share keys with AI: a slip that opens under its button, beside the lock, over the list, so nothing below moves. */
+.brand { position: relative; }
+.share-pop { position: absolute; z-index: 7; top: calc(100% + .5rem); left: 0; width: min(27rem, calc(100vw - 32px)); padding: 1rem 1.1rem 1.05rem; background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--slip); }
+.share-pop h2 { margin: 0 0 .7rem; font: 400 var(--large)/1.3 var(--serif); }
+.share-pop .step { margin: 0 0 .45rem; font-size: var(--small); color: var(--muted); }
+.share-pop .prompt { display: flex; align-items: center; gap: .6rem; padding: .45rem .45rem .45rem .75rem; border: 1px solid var(--line); }
+.share-pop .prompt p { flex: 1; margin: 0; font: 300 1rem/1.45 var(--serif); color: var(--ink); }
+.share-pop .connect:empty, .share-pop .problem:empty { display: none; }
+.share-pop .connect { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.share-pop .connect p { margin: 0; }
+.share-pop .connect .problem { flex-basis: 100%; }
+.share-pop .fine { margin: .9rem 0 0; font: 300 .875rem/1.5 var(--serif); color: var(--sub); }
 .add-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.2rem; margin-bottom: .8rem; }
 .add-head h2 { margin: 0; }
 
 .add textarea.paste { min-height: 8rem; font: 400 var(--small)/1.5 var(--mono); }
+/* The new account, drawn like the list (VK, 4 Dec 2026). An empty field is a ruled blank to fill in; what cloakroom
+   read from a paste is underlined with dots until you change it. A value you put in shows as the list's ink bar. */
+.draft { display: block; margin-bottom: 2.2rem; outline: none; }
+.draft .section-head .n { color: var(--ink); }
+.draft .section-head h2 { flex: 0 1 auto; }
+.draft .inline:placeholder-shown, .draft .val-in:placeholder-shown { border-color: transparent; border-bottom-color: var(--edge); }
+.draft .inline:focus, .draft .val-in:focus { border-color: var(--ink); }
+.draft .inline.guessed { border-color: transparent; border-bottom: 1px dotted var(--ink); }
+.draft .inline.guessed:focus { border-color: var(--ink); border-bottom-style: solid; }
+.draft .name-line { margin-bottom: .1rem; }
+.draft .chips { margin: .5rem 0 0 -.05rem; padding-left: 0; font-size: var(--small); }
+.draft .holds { min-width: 0; }
+.draft .line { margin-bottom: .25rem; }
+.draft .line > .icons, .draft .envname { opacity: 1; }
+.draft .creds > .line:only-child .rm { visibility: hidden; }
+.val-in { color: var(--ink); background: transparent; border: 1px solid transparent; outline: none; }
+.val-in[type=password]:not(:focus):not(:placeholder-shown) { padding-block: .425rem; color: transparent; background: var(--ink) content-box; border-color: transparent; cursor: text; }
+.draft input.envname { width: 100%; height: var(--row); cursor: text; }
+.draft input.envname:placeholder-shown { color: var(--faint); }
+.draft .another { margin: .35rem 0 0; }
+.draft-foot { justify-content: flex-start; gap: .5rem 1rem; margin-top: 1rem; }
+.draft-say { flex: 1 1 16rem; margin: 0; font-size: var(--small); color: var(--muted); }
+.draft-say.bad { color: var(--red); }
+.field-problem { display: block; margin: .15rem 0 .3rem; list-style: none; }
+.draft .line + .field-problem { margin-left: 12.3rem; }
+@media (pointer: coarse) {
+  .draft .btn, .draft .link, .draft .icon, .draft .chip, .draft .group { min-height: 44px; }
+}
 .add input[type=file] { font-size: var(--small); font-weight: 400; }
 .importer .slot { max-width: 44rem; }
 .importer .quiet-note { margin: .6rem 0 0; font-size: var(--small); font-weight: 400; color: var(--muted); }
@@ -349,7 +419,7 @@ button.val:hover .bar { background: var(--sub); }
 .empty-state { padding: 3rem 0; text-align: center; color: var(--muted); }
 .first p { margin: 0 auto .6rem; max-width: 34rem; }
 .first .lead { color: var(--ink); font: 400 var(--large)/1.4 var(--serif); }
-.first .begin { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1.4rem; }
+#adding:not(:empty) ~ #list .first, main:has(.first) .foot { display: none; }
 .link { display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0; font-size: var(--small); color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .link:hover, .link[aria-pressed="true"] { color: var(--ink); }
 .foot { margin: 2.4rem auto 0; max-width: 34rem; color: var(--faint); font-size: var(--small); text-align: center; }
@@ -378,17 +448,14 @@ button.val:hover .bar { background: var(--sub); }
   .brand { flex: 1; }
   .finder { order: 3; flex-basis: 100%; }
   /* what it is, with the value under it; show, copy and ⋯ beside both */
-  .line { grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; align-items: center; }
-  .line > .lab { grid-column: 1; grid-row: 1; }
+  .line { grid-template-columns: auto var(--row) minmax(0, 1fr); column-gap: .6rem; align-items: center; }
+  .line > .lab { grid-column: 1 / -1; grid-row: 1; }
   .line > .val { grid-column: 1; grid-row: 2; }
-  .line > .icons { grid-column: 2; grid-row: 1 / span 2; }
+  .line > .icons { grid-column: 2; grid-row: 2; }
+  .line > .envname { grid-column: 1 / -1; grid-row: 3; height: 1.5rem; line-height: 1.5rem; margin-left: -.3rem; }
   .inline.label { height: 1.6rem; }
   .menu { left: 0; width: auto; }
-  .add .grid, .add .row, .add.names .row { grid-template-columns: minmax(0, 1fr); }
-  .add .heads { display: none; }
-  .add .cap { display: block; }
-  .add .row { padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
-  .add .rm { justify-self: end; }
+  .draft .line + .field-problem { margin-left: 0; }
   .found > li { grid-template-columns: auto minmax(0, 1fr); }
   .found > li > :not(.tickbox) { grid-column: 2; }
   .found .vals > div { grid-template-columns: minmax(0, 1fr); }
@@ -404,13 +471,16 @@ button.val:hover .bar { background: var(--sub); }
   <h1 class="mark">Cloakroom</h1>
   <p class="lock-msg" id="lock-msg" role="status">Opening…</p>
   <button class="btn primary" id="open-btn" type="button"></button>
-  <button class="link" id="browse-btn" type="button">browse names only</button>
+  <button class="link" id="browse-btn" type="button">Browse names only</button>
 </section>
 <div class="app">
   <header class="top">
     <div class="brand">
       <h1 class="mark">Cloakroom</h1>
       <button class="icon" id="lock-btn" type="button" hidden></button>
+      <button class="icon" id="share-btn" type="button" aria-expanded="false" aria-controls="share"
+              aria-label="Share keys with AI" title="Share keys with AI" hidden></button>
+      <section class="share-pop" id="share" role="dialog" aria-labelledby="share-title" hidden></section>
     </div>
     <div class="finder">
       <div class="find" id="find">
@@ -430,12 +500,11 @@ button.val:hover .bar { background: var(--sub); }
   </header>
   <main>
     <div class="banner" id="banner" role="alert" hidden></div>
-    <p class="where" id="names-only" hidden>Names only. Press the lock at the top, or any hidden value, to open cloakroom with Touch ID.</p>
+    <p class="where" id="names-only" hidden>Names only. Open cloakroom with the lock at the top to see values.</p>
     <div id="adding"></div>
     <div id="list"></div>
     <div class="foot">
-      <p id="how">Press a hidden value to show it for 30 seconds, and press it again to hide it. Copy works without showing it. A username or a URL is not a secret, so it is shown while cloakroom is open.</p>
-      <p>Values stay in the vault. Touch ID opens them while this page is open; the lock at the top, or closing the page, locks them.</p>
+      <p id="how">Press a hidden value to show it for 30 seconds. Copying never shows it. The lock at the top locks cloakroom.</p>
     </div>
   </main>
 </div>
@@ -569,6 +638,17 @@ button.val:hover .bar { background: var(--sub); }
 
   // Import reads Apple Notes or a file with the scanner on the Mac. There is no Mac behind this page.
   const importIsOff = () => answer(400, { field: "source", error: "Import reads your notes on your own Mac, so it is off in this preview." });
+  // Add's paste box reads the text on the Mac, with cloakroom's rules and Apple's on-device model.
+  const pasteIsOff = () => answer(400, { field: "paste", error: "cloakroom reads what you paste on your own Mac, so it is off in this preview." });
+
+  // Connect adds cloakroom to Claude Code or Codex on a Mac. A browser has neither.
+  const agents = () => answer(200, {
+    agents: [{ id: "claude", name: "Claude Code", found: false, connected: false },
+             { id: "codex", name: "Codex", found: false, connected: false }],
+    command: "cloakroom mcp",
+    note: "This preview connects to nothing. On your Mac, cloakroom connects to your AI agent here.",
+  });
+  const connectIsOff = () => answer(400, { error: "Connecting works in cloakroom on your Mac, not in this preview." });
 
   const ANSWERS = {
     "GET /api/secrets": () => answer(200, DATA.first),
@@ -580,6 +660,9 @@ button.val:hover .bar { background: var(--sub); }
     "POST /api/add": add,
     "POST /api/scan": importIsOff,
     "POST /api/import": importIsOff,
+    "POST /api/paste": pasteIsOff,
+    "GET /api/agents": agents,
+    "POST /api/agents": connectIsOff,
   };
 
   // Every call the page makes comes here. None goes to a network.
@@ -624,11 +707,12 @@ const state = {
   options: [],            // what that panel offers now, in order
   active: -1,             // the option the arrow keys are on; -1 = none, so Enter picks nothing by accident
   shown: [],              // the accounts in the list now, in the order drawn
-  addMode: null,          // "import" when the first screen opens Add straight into Import
   revealed: new Map(),    // key name -> value, after Show; each hides again after 30 seconds
   plain: new Map(),       // key name -> value, for what is not a secret (a username, a server URL): on show while open
   menu: null,             // the account whose ⋯ menu is open; one at a time
   adding: false,
+  sharing: false,         // the Share keys with AI slip is open
+  moving: null,           // the account whose ⋯ shows the product field, to move it
   stay: new Set(),        // accounts saved while a search is on stay in view until the search changes
 };
 const anyFilter = () => { const f = state.filter; return f.product !== null || f.group !== null || f.archived || !!f.just; };
@@ -654,6 +738,8 @@ const ICONS = {
   copy: '<rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  share: '<path d="M8.5 9.5H5V21h14V9.5h-3.5"/><path d="M12 15V3.5M8 7.5l4-4 4 4"/>',
+  link: '<path d="M10 14l4-4"/><path d="M8.6 11.4L6 14a2.8 2.8 0 0 0 4 4l2.6-2.6"/><path d="M15.4 12.6L18 10a2.8 2.8 0 0 0-4-4l-2.6 2.6"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   // Drawn for cloakroom. The padlock's shackle is its own path, behind the body, so it can swing open.
   padlock: '<path class="shackle" d="M8 14V8a4 4 0 0 1 8 0v3"/><rect class="body" x="5" y="11" width="14" height="10"/>' +
@@ -732,10 +818,9 @@ async function api(method, body, path = "/api/secrets") {
   try {
     res = await fetch(path, { method, cache: "no-store", headers, body: body ? JSON.stringify(body) : undefined });
   } catch (e) {
-    $("#banner").replaceChildren(el("b", { text: "Stopped. " }), "cloakroom ui has stopped. Run ",
-      el("code", { text: "cloakroom ui" }), " in your terminal again.");
+    $("#banner").replaceChildren(el("b", { text: "Stopped. " }), "cloakroom has stopped. Open it again to carry on.");
     $("#banner").hidden = false;
-    throw new Error("cloakroom ui has stopped. Run it in your terminal again.");
+    throw new Error("cloakroom has stopped. Open it again to carry on.");
   }
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
@@ -752,32 +837,37 @@ function fatal(message) {
 }
 
 async function load() {
-  $("#add-btn").addEventListener("click", () => { state.adding = !state.adding; renderAdding(); $("#a-account")?.focus(); });
+  $("#add-btn").replaceChildren(icon("plus"), el("span", { class: "label", text: "Add" }));
+  $("#share-btn").replaceChildren(icon("share"));
+  // Add opens on the paste box: VK's usual move is Add, then ⌘V (4 Dec 2026). Focus on Name sent an email, keys and
+  // all, into a label in plain view.
+  // Add opens the new account with the cursor on it, so ⌘V right away fills it (VK's usual move: Add, then ⌘V).
+  $("#add-btn").addEventListener("click", () => { if (state.adding) return draft ? discard() : setAdding(false); setAdding(true); $("#draft")?.focus(); });
+  $("#share-btn").addEventListener("click", () => setSharing(!state.sharing));
   $("#lock-pad").replaceChildren(padlock(false));
   $("#open-btn").replaceChildren(icon("finger"), "Open with Touch ID");
   $("#open-btn").addEventListener("click", () => unlock(true));
   $("#browse-btn").addEventListener("click", () => openApp(true));
   renderAdding();
-  if (!token) return fatal("Open this page from the link that cloakroom ui printed in your terminal.");
+  if (!token) return fatal("This link is not complete. Open cloakroom again.");
   let r;
-  try { r = await api("GET"); } catch { return fatal("cloakroom ui is not running. Run it in your terminal."); }
-  if (!r.ok) return fatal(r.data.error || `cloakroom ui answered with error ${r.status}.`);
+  try { r = await api("GET"); } catch { return fatal("cloakroom is not running. Open it again."); }
+  if (!r.ok) return fatal(r.data.error || `cloakroom could not load (error ${r.status}). Open it again.`);
   Object.assign(state, { secrets: r.data.secrets, limits: r.data.limits, groupMax: r.data.group_max || 80, valuesOn: r.data.values !== false });
   if (r.data.stale) {
-    $("#banner").replaceChildren(el("b", { text: "cloakroom was updated. " }), "Restart it to see the new version: press Ctrl-C where ",
-      el("code", { text: "cloakroom ui" }), " runs, then run it again.");
+    $("#banner").replaceChildren(el("b", { text: "cloakroom was updated. " }), "Open it again to use the new version.");
     $("#banner").hidden = false;
   } else if (!state.valuesOn) {
-    $("#banner").replaceChildren(el("b", { text: "Values are off. " }), "An AI agent started this page, so it cannot show, copy or add values. Run ",
-      el("code", { text: "cloakroom ui" }), " in your own terminal.");
+    $("#banner").replaceChildren(el("b", { text: "Values are off. " }), "An AI agent opened this page. To see or add values, open cloakroom yourself.");
     $("#banner").hidden = false;
   }
   $("#add-btn").hidden = !state.valuesOn;
+  $("#share-btn").hidden = !state.valuesOn;        // an agent started the page: it does not connect agents
   $("#how").hidden = !state.valuesOn;              // an agent started the page: nothing can be shown or copied
   try {
     render();
   } catch (e) {
-    return fatal(`This page could not show your accounts (${e.message}). Press Ctrl-C where cloakroom ui runs, then run it again.`);
+    return fatal(`Could not show your accounts (${e.message}). Open cloakroom again.`);
   }
   if (state.valuesOn) unlock(true);
   else openApp();
@@ -807,12 +897,12 @@ async function snap(pad) {
 
 // Touch ID once. `screen`: from the lock screen (opening the page); otherwise from a show or copy while browsing.
 async function unlock(screen) {
-  if (screen) lockScreen("Confirm with Touch ID on your Mac to open cloakroom.", true);
-  else toast("Confirm with Touch ID on your Mac…");
+  if (screen) lockScreen("Use Touch ID to open cloakroom.", true);
+  else toast("Waiting for Touch ID…");
   let r;
   try { r = await api("POST", {}, "/api/unlock"); } catch (e) { screen ? lockScreen(e.message) : toast(e.message, true); return false; }
   if (!r.ok) {
-    const message = r.data.error || `Not opened: error ${r.status}.`;
+    const message = r.data.error || `Could not open cloakroom (error ${r.status}). Try again.`;
     screen ? lockScreen(message) : toast(message, true);
     return false;
   }
@@ -824,7 +914,7 @@ async function unlock(screen) {
     await wait(330);
     openApp(true);                                 // open, then type: the next key goes to Find
   }
-  else toast("Open. Show and copy need no more Touch ID until you lock it.");
+  else toast("Open. No more Touch ID until you lock it.");
   return true;
 }
 
@@ -858,8 +948,7 @@ async function lock() {
   forget();
   state.menu = null;
   state.panel = false;
-  state.adding = false;                            // a note pasted for Import does not stay on a locked page
-  renderAdding();
+  setAdding(false);                                // a note pasted for Import does not stay on a locked page
   hideToast();                                     // a note about an account does not belong on the lock screen
   api("POST", {}, "/api/lock").catch(() => {});    // cloakroom forgets the key at once; the page does not wait to show it
   const screen = $(".lockscreen"), pad = $("#lock-pad svg");
@@ -1058,7 +1147,7 @@ function renderSuggest() {
     title ? el("p", { class: "caps", "aria-hidden": "true", text: title }) : null,
     el("div", { class: "opts", role: "group", "aria-label": title || items[0].label }, items.map(option))];
   box.replaceChildren(...[...part("", s.all), ...part("Groups", s.groups), ...part("Products", s.products), ...part("", s.archived),
-    open ? el("p", { class: "tip", text: "↓ ↑ to move, then Enter to choose. A choice becomes a filter in the field. Esc closes this." }) : null,
+    open ? el("p", { class: "tip", text: "↓ ↑ to move · Enter to filter · Esc to close" }) : null,
   ].filter(Boolean));
   if (open && box.hidden) layDown(box);
   box.hidden = !open;
@@ -1097,24 +1186,22 @@ function whereLine(shown) {
       el("span", { class: "n", text: plural(shown.length, "account") + (f.product !== null ? ` in ${f.product || "No product"}` : "") }),
       // Deleting the group changes every account in it, so it is offered only when the group is all you are looking at.
       f.product === null && !f.archived && !f.just ? el("button", { class: "link", id: "group-remove", type: "button", text: "Delete group",
-        title: "Takes this group off every account. The accounts stay.", onclick: () => removeGroup(f.group) }) : null);
+        title: "Removes the group from every account. The accounts stay.", onclick: () => removeGroup(f.group) }) : null);
   }
   if (f.archived) {
-    return el("p", { class: "where", text: "Archived accounts stay in the vault and still work with cloakroom run. Make one active again under ⋯." });
+    return el("p", { class: "where", text: "Archived accounts keep their values, and programs can still use them. To bring one back, use its ⋯." });
   }
   return null;
 }
 
-// The first screen of a new vault. It says what goes here and offers the two ways to begin; it is gone when the first
-// account comes. (Not for a search with no result: that screen says how to widen the search.)
+// The first screen of a new vault: what goes here, and where to begin. It has no button of its own: Add at the top is
+// the one way in. It steps aside while Add is open, and is gone when the first account comes. (Not for a search with
+// no result: that screen says how to widen the search.)
 function firstUse() {
-  const begin = mode => () => { state.adding = true; state.addMode = mode; renderAdding(); $("#a-account")?.focus(); };
   return el("div", { class: "empty-state first" },
     el("p", { class: "lead", text: "Your keys and logins go here: an API key, a token, a password with its username." }),
-    el("p", { text: "cloakroom keeps each value encrypted on this Mac and opens it with Touch ID." }),
-    state.valuesOn ? el("p", { class: "begin" },
-      el("button", { class: "btn primary", type: "button", onclick: begin("one") }, icon("plus"), "Add an account"),
-      el("button", { class: "btn", type: "button", onclick: begin("import") }, "Import from notes or a file")) : null);
+    state.valuesOn ? el("p", { text: "Paste an email or a note with a key in it (⌘V), or press Add at the top. To bring in several, Add has Import." }) : null,
+    el("p", { text: "cloakroom keeps each value encrypted on this Mac and opens it with Touch ID." }));
 }
 
 function paintList() {
@@ -1151,11 +1238,23 @@ function paintList() {
 }
 
 // The section says where its accounts sign in, once.
+// A product's header: its name and its URL, edited where they are, for every account in it at once (VK, 3 Dec 2026:
+// "make the name and url itself editable directly and if the url is not added there is an option directly to add").
 function section(product, items, shared) {
+  const L = state.limits, id = slug("product|" + product);
+  const name = product
+    ? inline(`pn-${id}`, product, L.product, v => need(v, "Give the product a name.", v => saveProduct(product, { product: v })),
+             { cls: "product-name", fit: 3, label: `Name of the product ${product}` })
+    : "No product";
+  const url = product ? el("span", { class: "head-url" },
+      inline(`pu-${id}`, shared || "", L.url,
+             v => /\s/.test(v) ? (toast("A URL has no spaces.", true), false) : saveProduct(product, { url: v }),
+             { cls: "product-url", fit: shared ? 6 : 10, label: `URL of ${product}`, placeholder: "+ add a URL" }),
+      shared ? el("a", { class: "open", href: href(shared), target: "_blank", rel: "noopener noreferrer", title: `Open ${shared}`,
+                         "aria-label": `Open ${shared}`, text: "↗" }) : null) : null;
   return el("section", { class: "section", "aria-label": product || "No product" },
     el("div", { class: "section-head" },
-      el("h2", { class: product ? null : "none", text: product || "No product" }),
-      shared ? outLink(shared, "url") : null,
+      el("h2", { class: product ? null : "none" }, name), url,
       items.length > 1 ? el("span", { class: "n", text: plural(items.length, "account") }) : null),
     el("ul", { class: "accts" }, items.map(a => account(a, shared))));
 }
@@ -1209,8 +1308,8 @@ const labelsOf = s => ({ client: s.client, name: s.name, account: s.account, pro
 
 async function post(changes) {
   let r;
-  try { r = await api("POST", { changes }); } catch (e) { toast(`Not saved: ${e.message}`, true); return false; }
-  if (!r.ok) { toast(r.data.error ? `Not saved. ${r.data.error}` : `Not saved: error ${r.status}.`, true); return false; }
+  try { r = await api("POST", { changes }); } catch (e) { toast(`Could not save: ${e.message}`, true); return false; }
+  if (!r.ok) { toast(r.data.error ? `Could not save. ${r.data.error}` : `Could not save (error ${r.status}). Try again.`, true); return false; }
   const fresh = new Map(r.data.secrets.map(s => [ref(s), s]));
   state.secrets = state.secrets.map(s => fresh.get(ref(s)) || s);
   return true;
@@ -1219,7 +1318,10 @@ async function post(changes) {
 // After a save the filters may show nothing (the last account there moved or was archived): take them off.
 function settle() {
   const all = accounts();
-  if (state.menu && !all.some(a => a.key === state.menu)) state.menu = null;
+  // A menu stays open while what it is about is still there: its account, or its product.
+  const there = key => key.startsWith("product|") ? all.some(a => a.product === key.slice("product|".length))
+    : all.some(a => a.key === key.replace(/^groups\|/, ""));
+  if (state.menu && !there(state.menu)) state.menu = null;
   if (anyFilter() && !all.some(a => inView(a, ""))) state.filter = noFilter();
 }
 
@@ -1231,7 +1333,7 @@ async function commit(changes, text, then) {
   if (then) then();
   settle();
   render();
-  toast(text, false, { label: "Undo", run: async () => { if (await post(before)) { settle(); render(); toast("Put back."); } } });
+  toast(text, false, { label: "Undo", run: async () => { if (await post(before)) { settle(); render(); toast("Undone."); } } });
   return true;
 }
 
@@ -1246,6 +1348,7 @@ function save(a, change = {}, own = {}, text = "") {
     const here = refocus || (document.activeElement && document.activeElement.id) || "";
     if (from !== to && here.split("-")[1] === from) refocus = here.replace(`-${from}`, `-${to}`);
     if (state.menu === a.key) state.menu = key;
+    if (state.menu === "groups|" + a.key) state.menu = "groups|" + key;
     if (state.filter.just && state.filter.just.delete(a.key)) state.filter.just.add(key);
     if (state.q.trim()) state.stay.add(key);
   });
@@ -1270,8 +1373,8 @@ async function setStatus(a, status) {
                       { duration: 340, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" }).finished.catch(() => {});
   }
   stamped = status === "inactive" ? keyOf(a.client, a.product, a.account) : null;      // the stamp lands when the row is redrawn
-  await save(a, { status }, {}, status === "archived" ? `Archived ${a.account}. It stays in the vault.`
-    : status === "inactive" ? `${a.account} is inactive.` : `${a.account} is active.`);
+  await save(a, { status }, {}, status === "archived" ? `Archived ${a.account}. Its values are kept.`
+    : status === "inactive" ? `Marked ${a.account} inactive.` : `${a.account} is active again.`);
   stamped = null;
 }
 
@@ -1308,8 +1411,8 @@ class Quiet extends Error {}                       // already told the person; n
 const revealOne = async c => {
   if (!state.session && !(await unlock(false))) throw new Quiet();
   const r = await api("POST", { client: c.client, names: [c.name] }, "/api/reveal");
-  if (r.status === 401) { forget(); renderTop(); throw new Error("Locked. Try again, or press the lock at the top, to open with Touch ID."); }
-  if (!r.ok) throw new Error(r.data.error || `Not shown: error ${r.status}.`);
+  if (r.status === 401) { forget(); renderTop(); throw new Error("cloakroom is locked. Open it with Touch ID, then try again."); }
+  if (!r.ok) throw new Error(r.data.error || `Could not show it (error ${r.status}). Try again.`);
   return r.data.values[c.name];
 };
 
@@ -1403,12 +1506,7 @@ function copy(c) {
   }
   done.then(() => {
     toast(`Copied the ${c.role} of ${c.account}.`);
-    document.querySelectorAll(`[data-copy="${c.name}"]`).forEach(button => {
-      const tick = icon("check");
-      tick.classList.add("drawn");
-      button.replaceChildren(tick);
-      setTimeout(() => { if (button.isConnected) button.replaceChildren(icon("copy")); }, 1500);
-    });
+    document.querySelectorAll(`[data-copy="${c.name}"]`).forEach(showCopied);
   }, e => {
     if (e instanceof Quiet) return;
     toast(e.message && !/Document|denied/i.test(e.message) ? e.message : "Could not copy.", true);
@@ -1416,9 +1514,18 @@ function copy(c) {
   value.catch(() => {});                           // reported above
 }
 
+// Copied: the copy icon turns into a check drawn in one stroke, and back after 1.5 seconds.
+function showCopied(button) {
+  const tick = icon("check");
+  tick.classList.add("drawn");
+  button.replaceChildren(tick);
+  clearTimeout(button.copiedTimer);                // a second copy keeps the check its full 1.5 seconds
+  button.copiedTimer = setTimeout(() => { if (button.isConnected) button.replaceChildren(icon("copy")); }, 1500);
+}
+
 // The name your code uses is a label, not a secret: no Touch ID.
 const copyName = c => navigator.clipboard.writeText(c.name)
-  .then(() => toast(`Copied the name ${c.name}.`), () => toast("Could not copy.", true));
+  .then(() => toast(`Copied ${c.name}.`), () => toast("Could not copy. Try again.", true));
 
 // ---------------------------------------------------------------- an account
 
@@ -1456,13 +1563,17 @@ function valueIcons(a, c, id, i) {
   return [iconButton("copy", `Copy the ${c.role} of ${a.account}`, () => copy(c), { id: `c-${id}-${i}`, "data-copy": c.name })];
 }
 
-function toggleMenu(a, id) {
-  const open = state.menu === a.key;
-  state.menu = open ? null : a.key;
-  refocus = open ? `m-${id}` : `v-${id}-${STATUSES.find(s => s !== a.status)}`;
+// One small menu is open at a time. `key` names it: an account's key for its ⋯, "groups|" + the key for its groups,
+// "product|" + a product for the product's ⋯. Its button has the id m-<slug(key)>, the menu x-<slug(key)>, so Esc and
+// a click elsewhere give the cursor back to the button.
+function openMenu(key, first) {
+  const open = state.menu === key;
+  state.menu = open ? null : key;
+  state.moving = null;
+  refocus = open ? `m-${slug(key)}` : first;
   renderList();
   if (open) return;
-  const sheet = document.getElementById(`x-${id}`);
+  const sheet = document.getElementById(`x-${slug(key)}`);
   sheet?.scrollIntoView({ block: "nearest", behavior: calm() });
   layDown(sheet);
 }
@@ -1471,20 +1582,25 @@ function toggleMenu(a, id) {
 function account(a, shared) {
   const L = state.limits;
   const id = slug(a.key);
-  const open = state.menu === a.key;
   const ownUrl = a.url && a.url !== shared ? a.url : "";
   const here = state.q.trim() ? null : state.filter.group;
-  const more = iconButton("more", `More for ${a.account}`, () => toggleMenu(a, id),
-                          { id: `m-${id}`, class: "icon more", "aria-expanded": String(open), "aria-controls": open ? `x-${id}` : null });
+  // Its groups: the chips show them, and the + beside them opens the account's groups (VK, 3 Dec 2026: only the names
+  // in code and the status belong in ⋯).
+  const gkey = "groups|" + a.key, gid = slug(gkey), gopen = state.menu === gkey, every = allGroups();
+  const pick = el("button", { class: "group pick opens-menu", id: `m-${gid}`, type: "button", "aria-expanded": String(gopen),
+                              "aria-label": `Groups of ${a.account}`, title: "Groups",
+                              onclick: () => openMenu(gkey, every.length ? `t-${gid}-${slug(every[0])}` : `g-${gid}`) },
+                  icon(gopen ? "x" : "plus"), a.groups.length ? null : el("span", { text: "group" }));
   const who = el("div", { class: "who" },
     el("div", { class: "name-line" },
       inline(`n-${id}`, a.account, L.account, v => need(v, "Give the account a name.", v => save(a, { account: v })),
              { cls: "title", fit: 4, label: `Name of ${a.account}` }),
       a.status !== "active" ? el("span", { class: "tag" + (stamped === a.key ? " thump" : ""), text: a.status }) : null,
       a.groups.filter(g => here === null || !same(g, here)).map((g, i) => el("button", { class: "group", id: `q-${id}-${i}`, type: "button", text: g, title: `Show the group ${g}`,
-                                            onclick: () => { refocus = "search"; browse({ group: g }); } }))),
+                                            onclick: () => { refocus = "search"; browse({ group: g }); } })),
+      pick, gopen ? groupsMenu(a, gkey) : null),
     inline(`d-${id}`, a.description, L.description, v => save(a, { description: v }),
-           { multiline: true, cls: "note", label: `What ${a.account} is for`, placeholder: "Add a note: what it's for, how you use it" }),
+           { multiline: true, cls: "note", label: `What ${a.account} is for`, placeholder: "Add a note" }),
     ownUrl ? el("div", { class: "meta" }, outLink(ownUrl)) : null);
   return el("li", { class: "acct " + a.status }, who,
     el("ul", { class: "creds", "aria-label": `What ${a.account} holds` }, a.keys.map((c, i) =>
@@ -1493,50 +1609,76 @@ function account(a, shared) {
                              v => need(v, "Say what it is, like API key or password.", v => save(a, {}, { [c.name]: { role: v } })),
                              { cls: "label", label: `What value ${i + 1} of ${a.account} is called` })),
         valueOf(a, c, id, i),
-        el("div", { class: "icons" }, valueIcons(a, c, id, i), i ? blank() : [more, open ? menu(a, id) : null])))));
+        el("div", { class: "icons" }, valueIcons(a, c, id, i)),
+        el("button", { class: "envname", id: `k-${id}-${i}`, type: "button", "aria-label": `Copy the name ${c.name}`,
+                       title: `Your code reads it as ${c.name}. Press to copy the name.`, onclick: () => copyName(c) }, c.name)))),
+    accountFoot(a, id));
+}
+
+// The foot of an account: on hover, what you can do with it: mark it inactive, archive it, move it to another product (VK, 3 Dec 2026: "instead of three dots ... on hover we actually
+// transition to add CTAs for archive and inactive, along with an option to move to different product").
+function accountFoot(a, id) {
+  const L = state.limits, moving = state.moving === a.key;
+  const verbs = STATUSES.filter(s => s !== a.status).map(s =>
+    el("button", { class: "act", id: `v-${id}-${s}`, type: "button", title: s === "archived" ? "Archiving keeps the values." : null,
+                   onclick: () => setStatus(a, s) }, icon(VERB_ICON[s]), VERB[s]));
+  let move;
+  if (moving) {
+    move = inline(`p-${id}`, a.product, L.product, v => save(a, { product: v }),
+                  { cls: "move-to", fit: 14, label: `Move ${a.account} to the product`, list: "products", placeholder: "another product" });
+    move.addEventListener("blur", () => setTimeout(() => { if (state.moving === a.key) { state.moving = null; renderList(); } }, 150));
+  } else {
+    move = el("button", { class: "act", id: `mv-${id}`, type: "button",
+                          onclick: () => { state.moving = a.key; refocus = `p-${id}`; renderList(); } }, "Move to another product");
+  }
+  return el("div", { class: "acct-foot" }, el("div", { class: "acts" + (moving ? " on" : "") }, verbs, move));
 }
 
 // The ⋯ menu. What you do to the account, what it belongs to, and the names your code uses.
-function menu(a, id) {
-  const L = state.limits;
-  const every = allGroups();
-  const pair = (forId, text, node) => [el("label", { for: forId, text }), node];
-  const roleWidth = `width: ${Math.max(...a.keys.map(c => c.role.length)) + 1}ch`;
-  return el("div", { class: "menu", id: `x-${id}`, role: "group", "aria-label": `More for ${a.account}` },
-    el("div", { class: "verbs" }, STATUSES.filter(s => s !== a.status).map(s =>
-        el("button", { class: "btn", id: `v-${id}-${s}`, type: "button",
-                       onclick: () => { state.menu = null; refocus = `m-${id}`; renderList(); setStatus(a, s); } },
-          icon(VERB_ICON[s]), VERB[s])),
-      a.status === "archived" ? null : el("span", { class: "hint", text: "Archive keeps the value. Nothing is deleted." })),
-    el("div", { class: "fields" },
-      pair(`p-${id}`, "product", inline(`p-${id}`, a.product, L.product, v => save(a, { product: v }),
-                                        { label: `Product of ${a.account}`, list: "products", placeholder: "none" })),
-      pair(`u-${id}`, "URL", inline(`u-${id}`, a.url, L.url,
-                                    v => /\s/.test(v) ? (toast("A URL has no spaces.", true), false) : save(a, { url: v }),
-                                    { label: `URL of ${a.account}`, placeholder: "where you sign in" })),
-      el("p", { class: "lbl", text: "groups" }),
-      el("div", { class: "chips", role: "group", "aria-label": `Groups of ${a.account}` },
-        every.map(g => el("button", { class: "chip", id: `t-${id}-${slug(g)}`, type: "button", "aria-pressed": String(inGroup(a, g)), text: g,
-                                      onclick: () => toggleGroup(a, g) })),
-        inline(`g-${id}`, "", state.groupMax, v => addGroup(a, v),
-               { cls: "new", fit: 9, label: `A new group for ${a.account}`, placeholder: every.length ? "new group" : "name a group" }))),
-    el("div", { class: "codes" },
-      el("p", { class: "lbl", text: a.isKey ? "name in code" : "names in code", title: "Your code reads it by this name, through cloakroom.env" }),
-      a.keys.map((c, i) => el("button", { class: "code", id: `k-${id}-${i}`, type: "button", "aria-label": `Copy the name ${c.name}`,
-                                          onclick: () => copyName(c) },
-        a.isKey ? null : el("span", { class: "role", style: roleWidth, text: c.role }), el("code", { text: c.name }), icon("copy")))));
+// An account's groups, from the + beside its group chips: press a group to put it in or take it out, or name a new one.
+function groupsMenu(a, key) {
+  const id = slug(key), every = allGroups();
+  return el("div", { class: "menu groups-menu", id: `x-${id}`, role: "group", "aria-label": `Groups of ${a.account}` },
+    el("div", { class: "chips" },
+      every.map(g => el("button", { class: "chip", id: `t-${id}-${slug(g)}`, type: "button", "aria-pressed": String(inGroup(a, g)), text: g,
+                                    onclick: () => toggleGroup(a, g) })),
+      inline(`g-${id}`, "", state.groupMax, v => addGroup(a, v),
+             { cls: "new", fit: 9, label: `A new group for ${a.account}`, placeholder: every.length ? "new group" : "name a group" })));
 }
+
+// A product's name or URL, for every account in it at once.
+function saveProduct(product, change) {
+  const changes = state.secrets.filter(s => s.product === product).map(s => ({ client: s.client, name: s.name, ...change }));
+  const renamed = change.product !== undefined && change.product !== product;
+  return commit(changes, renamed ? `Renamed ${product} to ${change.product}.` : `Saved the URL of ${product}.`, () => {
+    if (!renamed) return;
+    if (state.menu === "product|" + product) state.menu = "product|" + change.product;
+    if (state.filter.product === product) state.filter.product = change.product;
+  });
+}
+
+// Esc closes the share slip, and gives the cursor back to its button; so does a click anywhere outside it.
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !state.sharing || e.defaultPrevented) return;
+  setSharing(false);
+  $("#share-btn").focus();
+});
+document.addEventListener("click", e => {
+  if (state.sharing && e.target.closest && !e.target.closest("#share, #share-btn")) setSharing(false);
+});
 
 // Esc closes the menu; so does a click anywhere outside it.
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || !state.menu || e.defaultPrevented) return;
   refocus = `m-${slug(state.menu)}`;
   state.menu = null;
+  state.moving = null;
   renderList();
 });
 document.addEventListener("click", e => {
-  if (!state.menu || (e.target.closest && e.target.closest(".menu, .more"))) return;
+  if (!state.menu || (e.target.closest && e.target.closest(".menu, .opens-menu"))) return;
   state.menu = null;
+  state.moving = null;
   renderList();
 });
 
@@ -1562,112 +1704,158 @@ function groupPicker(preset = []) {
 // Start from where you are: the group in the search field is the group of what you add.
 const groupsHere = () => state.filter.group !== null ? [state.filter.group] : [];
 
-function renderAdding() {
+// Add has one control: the button at the top. It opens and closes the new account, and every other way in or out of
+// Add comes through here (VK, 3 Dec 2026: "the page looks the same irrespective of whether I click on Add Account 100
+// times"). `how`: {draft, say} fills the new account; {importing: text} opens Import, with text already read.
+function setAdding(open, how = {}) {
+  state.adding = open;
+  renderAdding(how);
+}
+// A panel button says what its next press does. The new word comes in with a small drop, so it reads as one change.
+function sayNext(button, open, label) {
+  button.setAttribute("aria-expanded", String(open));
+  const text = button.querySelector(".label");
+  if (!text || text.textContent === label) return;
+  text.textContent = label;
+  if (!stillness()) text.animate([{ opacity: 0, transform: "translateY(-3px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: EASE });
+}
+
+// The new account (VK, 4 Dec 2026, after a design review: "No panel: paste anywhere"). It is drawn the way the list
+// draws an account: the product and its website as the section's head; the name, the note and the groups on the
+// left; one line per value on the right, with its name in code at the end. An empty field is a ruled blank. ⌘V
+// anywhere on the page opens it filled in from an email or a note (pasteIn); Add at the top opens it empty. A field
+// that Apple's model filled in is underlined with dots until you change it. Discard, Esc and Cancel put it away,
+// with Undo.
+let draft = null;                                    // the open new account: { read(), say(text, bad) }
+
+function renderAdding(how = {}) {
   const box = $("#adding");
-  $("#add-btn").setAttribute("aria-expanded", String(state.adding));
-  $("#add-btn").replaceChildren(icon(state.adding ? "x" : "plus"), state.adding ? "Close" : "Add");
+  sayNext($("#add-btn"), state.adding, state.adding ? "Cancel" : "Add");
+  draft = null;
   if (!state.adding) { box.replaceChildren(); return; }
+  if (how.importing !== undefined) return renderImport(box, how.importing);
+  box.replaceChildren(newAccount(how.draft || { groups: groupsHere() }, how.say));
+  layDown(box.firstChild);
+}
+
+function newAccount(data, said) {
   const L = state.limits;
   const urls = productUrls(accounts());
-  const close = () => { state.adding = false; renderAdding(); $("#add-btn").focus(); };
-  const field = (id, text, node, cls) => el("div", { class: cls || null }, el("label", { class: "f", for: id, text }), node);
-  const f = {
-    account: el("input", { id: "a-account", maxlength: String(L.account), autocomplete: "off", placeholder: "Gmail, Stripe production…" }),
-    product: el("input", { id: "a-product", maxlength: String(L.product), autocomplete: "off", list: "products", placeholder: "Google, OpenRouter…" }),
-    url: el("input", { id: "a-url", maxlength: String(L.url), autocomplete: "off", placeholder: "where you sign in" }),
-    description: el("textarea", { id: "a-description", rows: "1", maxlength: String(L.description), placeholder: "What it's for, how you use it" }),
+  const guessed = new Set(data.guessed || []);
+  let problems = 0;
+  const clear = node => {
+    const id = node.getAttribute("aria-describedby");
+    if (id) document.getElementById(id)?.remove();
+    node.removeAttribute("aria-describedby");
+    node.removeAttribute("aria-invalid");
   };
-  if (state.filter.product !== null) f.product.value = state.filter.product;
-  const picker = groupPicker(groupsHere());
-  // A product you already have brings its sign-in address, until you type one yourself.
-  let urlTyped = false;
-  const fillUrl = () => { if (!urlTyped) f.url.value = urls.get(f.product.value.trim()) || ""; };
+  // A field cloakroom guessed keeps a dotted underline until you change it.
+  const field = (tag, key, props) => {
+    const node = el(tag, { class: "inline", autocomplete: "off", spellcheck: "false", ...props });
+    node.value = data[key] || "";
+    if (guessed.has(key) && node.value) { node.classList.add("guessed"); node.title = "cloakroom read this from your paste. Check it."; }
+    node.addEventListener("input", () => { node.classList.remove("guessed"); node.removeAttribute("title"); clear(node); });
+    return node;
+  };
+  const f = {
+    product: field("input", "product", { id: "a-product", class: "inline product-name", maxlength: String(L.product), list: "products",
+                                         placeholder: "Product: Slack, Stripe, OpenAI…", "aria-label": "Product: the app or service" }),
+    url: field("input", "url", { id: "a-url", class: "inline product-url", maxlength: String(L.url), placeholder: "+ add a website",
+                                 "aria-label": "Website where you sign in" }),
+    account: field("input", "account", { id: "a-account", class: "inline title", maxlength: String(L.account),
+                                         placeholder: "Name: Search API, Slack bot, Development db…", "aria-label": "Name of the account" }),
+    description: field("textarea", "description", { id: "a-description", class: "inline note", rows: "1", maxlength: String(L.description),
+                                                   placeholder: "Add a note", "aria-label": "Note: what it is for" }),
+  };
+  const fit = node => { node.size = Math.max(12, (node.value || node.placeholder).length + 1); };
+  [f.product, f.url, f.account].forEach(node => { fit(node); node.addEventListener("input", () => fit(node)); });
+  f.description.addEventListener("input", () => fitHeight(f.description));
+  // A product you already have brings its website, until you type one yourself.
+  let urlTyped = !!data.url;
   f.url.addEventListener("input", () => { urlTyped = true; });
-  f.product.addEventListener("input", fillUrl);
-  fillUrl();
+  f.product.addEventListener("input", () => { if (!urlTyped) { f.url.value = urls.get(f.product.value.trim()) || ""; fit(f.url); } });
+  const picker = groupPicker(data.groups || []);
 
+  // One line per value: what it is, the value, its name in code. A value you put in is drawn as the list's ink bar.
   const rows = [];
-  const rowsBox = el("div", { class: "rows" });
-  const problem = el("span", { class: "problem grow", role: "status" });
-  const autoName = row => { if (!row.touched) row.name.value = snake(`${f.account.value} ${row.role.value}`); };
-  const cell = (text, node, cls) => el("label", { class: "cell " + (cls || "") }, el("span", { class: "cap", text }), node);
-  function addRow(role) {
-    const row = { touched: false };
-    row.role = el("input", { maxlength: String(L.role), list: "a-roles", value: role, "aria-label": "What it is", autocomplete: "off", placeholder: "what it is" });
-    row.value = el("input", { type: "password", autocomplete: "new-password", "aria-label": "Value", placeholder: "paste the value", spellcheck: "false" });
-    row.name = el("input", { maxlength: "64", "aria-label": "Name in code", autocomplete: "off", spellcheck: "false", placeholder: "NAME_IN_CODE" });
-    const peek = iconButton("eye", "Show what you typed", () => {
-      const hidden = row.value.type === "password";
-      row.value.type = hidden ? "text" : "password";
-      peek.replaceChildren(icon(hidden ? "eyeOff" : "eye"));
-    });
-    row.role.addEventListener("input", () => autoName(row));
-    row.name.addEventListener("input", () => { row.touched = true; });
-    const remove = iconButton("x", "Remove this value", () => {
+  const lines = el("ul", { class: "creds", "aria-label": "What it holds" });
+  const autoName = row => {
+    if (row.touched) return;
+    row.name.value = snake(`${f.product.value || f.account.value} ${row.role.value}`);
+  };
+  function addLine(c = {}) {
+    const n = rows.length + 1;
+    const row = { touched: !!c.name };
+    row.role = el("input", { class: "inline label", maxlength: String(L.role), list: "a-roles", autocomplete: "off",
+                             placeholder: "what it is", "aria-label": `What value ${n} is` });
+    row.value = el("input", { class: "val val-in", type: "password", autocomplete: "new-password", spellcheck: "false",
+                              placeholder: "the value", "aria-label": `Value ${n}` });
+    row.name = el("input", { class: "inline envname", maxlength: "64", autocomplete: "off", spellcheck: "false",
+                             placeholder: "NAME_IN_CODE", "aria-label": `Name in code of value ${n}`, title: "Your code reads the value by this name" });
+    row.role.value = c.role || "";
+    row.value.value = c.value || "";
+    row.name.value = c.name || "";
+    // A username, an address or an ID is shown, as the list shows it; a secret is the ink bar.
+    const kind = () => { row.value.type = /\b(user ?name|user|login|e-?mail|url|host|server|port|id|sid)\b/i.test(row.role.value) ? "text" : "password"; };
+    kind();
+    row.role.addEventListener("input", () => { autoName(row); kind(); clear(row.role); });
+    row.value.addEventListener("input", () => clear(row.value));
+    row.name.addEventListener("input", () => { row.touched = true; clear(row.name); });
+    const remove = iconButton("x", `Remove value ${n}`, () => {
       if (rows.length === 1) return;
       rows.splice(rows.indexOf(row), 1);
       row.box.remove();
     }, { class: "icon rm" });
-    row.box = el("div", { class: "row" }, cell("What it is", row.role),
-      el("div", { class: "cell secret-in" }, el("span", { class: "cap", text: "Value" }), row.value, peek),
-      cell("Name in code", row.name, "nm"), remove);
+    row.box = el("li", { class: "line" }, el("div", { class: "lab" }, row.role), row.value, el("div", { class: "icons" }, remove), row.name);
     rows.push(row);
-    rowsBox.append(row.box);
+    lines.append(row.box);
     autoName(row);
     return row;
   }
-  f.account.addEventListener("input", () => rows.forEach(autoName));
+  (data.lines && data.lines.length ? data.lines : [{}]).forEach(addLine);
+  [f.product, f.account].forEach(node => node.addEventListener("input", () => rows.forEach(autoName)));
 
-  const form = el("form", { class: "add", autocomplete: "off",
-    onsubmit: e => { e.preventDefault(); if (form.dataset.mode !== "import") submit(); },
-    onkeydown: e => { if (e.key === "Escape" && form.dataset.step !== "review") close(); } });   // a review is not lost to Esc
-  form.dataset.shape = "key";
-  // By default you add one account. The other way in is to import several: cloakroom finds them in notes or a file.
-  const title = el("h2");
-  const other = el("button", { class: "link", type: "button", onclick: () => setMode(form.dataset.mode === "import" ? "one" : "import") });
-  function setMode(mode) {
-    form.dataset.mode = mode;
-    title.textContent = mode === "import" ? "Import several accounts" : "Add an account";
-    other.textContent = mode === "import" ? "or add one account" : "or import several from notes or a file";
-    if (mode !== "import") form.dataset.step = "";
-    form.setAttribute("aria-label", title.textContent);
+  const say = el("p", { class: "draft-say", id: "draft-say", role: "status" });
+  const tell = (text, bad) => { say.textContent = text; say.classList.toggle("bad", !!bad); };
+  tell(said || "Paste an email or a note anywhere here (⌘V) to fill it in, or type it.");
+
+  // An error sits under its own field, tied to it, and the cursor goes there (VK's kits, 4 Dec 2026: "MUST show
+  // errors next to where the action happens").
+  function problem(node, message) {
+    const id = `problem-${++problems}`;
+    const line = node.closest(".line");
+    (line || node.closest(".section-head, .name-line") || node)
+      .after(el(line ? "li" : "p", { class: "problem field-problem", id, role: "alert", text: message }));
+    node.setAttribute("aria-describedby", id);
+    node.setAttribute("aria-invalid", "true");
+    node.focus();
   }
-  // A key is one value; a login is values that only work together. Switching keeps what you typed in the first line.
-  function setShape(shape) {
-    form.dataset.shape = shape;
-    if (shape === "key") {
-      rows.splice(1).forEach(r => r.box.remove());
-      if (rows[0].role.value === "username") { rows[0].role.value = "API key"; autoName(rows[0]); }
-    } else if (shape === "login" && rows.length === 1) {
-      if (rows[0].role.value === "API key") { rows[0].role.value = "username"; autoName(rows[0]); }
-      addRow("password");
-    }
+
+  function read() {
+    return { product: f.product.value.trim(), url: f.url.value.trim(), account: f.account.value.trim(),
+             description: f.description.value.trim(), groups: picker.groups(),
+             lines: rows.map(r => ({ role: r.role.value.trim(), value: r.value.value, name: r.touched ? r.name.value.trim() : "" })) };
   }
-  const choice = (value, text, hint) => el("label", { class: "seg" },
-    el("input", { type: "radio", name: "shape", value, checked: value === "key", onchange: () => setShape(value) }),
-    el("span", { text }), el("span", { class: "hint", text: hint }));
-  const namesButton = el("button", { class: "link", type: "button", "aria-pressed": "false", text: "names in code",
-    onclick: () => showNames(!form.classList.contains("names")) });
-  const showNames = on => { form.classList.toggle("names", on); namesButton.setAttribute("aria-pressed", String(on)); };
-  addRow("API key");
+  const filled = d => !!(d.product || d.url || d.account || d.description || d.lines.some(l => l.role || l.value));
 
   async function submit() {
-    problem.textContent = "";
-    form.querySelectorAll("[aria-invalid]").forEach(n => n.removeAttribute("aria-invalid"));
-    const body = { account: f.account.value.trim(), product: f.product.value.trim(), url: f.url.value.trim(),
-                   description: f.description.value.trim(), groups: picker.groups(),
+    form.querySelectorAll(".field-problem").forEach(n => n.remove());
+    form.querySelectorAll("[aria-invalid]").forEach(clear);
+    tell("");
+    const d = read();
+    const body = { account: d.account, product: d.product, url: d.url, description: d.description, groups: d.groups,
                    credentials: rows.map(r => ({ role: r.role.value.trim(), value: r.value.value, name: r.name.value.trim().toUpperCase() })) };
     let r;
-    try { r = await api("POST", body, "/api/add"); } catch (e) { problem.textContent = e.message; return; }
+    try { r = await api("POST", body, "/api/add"); } catch (e) { tell(e.message, true); return; }
     if (!r.ok) {
-      problem.textContent = r.data.error || `Not added: error ${r.status}.`;
-      let target = r.data.field === "groups" ? picker.input : f[r.data.field];
-      if (r.data.field === "name") {
-        showNames(true);
-        target = rows.find(x => (r.data.error || "").startsWith(x.name.value.trim().toUpperCase() || "A name"))?.name || rows[0].name;
-      } else if (r.data.field === "value") target = rows.find(x => !x.value.value.trim())?.value;
-      else if (r.data.field === "role") target = rows.find(x => !x.role.value.trim())?.role;
-      if (target) { target.setAttribute("aria-invalid", "true"); target.focus(); }
+      const message = r.data.error || `Could not add (error ${r.status}). Try again.`;
+      const k = r.data.field;
+      const target = k === "groups" ? picker.input
+        : k === "name" ? (rows.find(x => message.startsWith(x.name.value.trim().toUpperCase() || "A name")) || rows[0]).name
+        : k === "value" ? (rows.find(x => !x.value.value.trim()) || rows[0]).value
+        : k === "role" ? (rows.find(x => !x.role.value.trim()) || rows[0]).role
+        : f[k];
+      target ? problem(target, message) : tell(message, true);
       return;
     }
     state.secrets = state.secrets.concat(r.data.secrets);
@@ -1677,47 +1865,157 @@ function renderAdding() {
     state.q = ""; $("#search").value = ""; state.stay.clear();
     const fresh = accounts().find(a => a.key === key);
     if (!fresh || !inView(fresh, "")) state.filter = noFilter();
-    state.adding = false;
     refocus = `n-${slug(key)}`;
-    renderAdding();
+    setAdding(false);
     render();
     document.getElementById(`n-${slug(key)}`)?.scrollIntoView({ block: "center", behavior: calm() });
     toast(`Added ${s.account}.`);
     showPlain();
   }
 
+  const form = el("form", { class: "draft", id: "draft", tabindex: "-1", autocomplete: "off",
+                            "aria-label": "New account. Paste an email or a note, or type it.",
+                            onsubmit: e => { e.preventDefault(); submit(); },
+                            onkeydown: e => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); discard(); } } });
+  form.append(el("section", { class: "section" },
+    el("div", { class: "section-head" }, el("h2", {}, f.product), el("span", { class: "head-url" }, f.url),
+      el("span", { class: "n", text: "New account" })),
+    el("ul", { class: "accts" }, el("li", { class: "acct" },
+      el("div", { class: "who" }, el("div", { class: "name-line" }, f.account), f.description, picker.node),
+      el("div", { class: "holds" }, lines,
+        el("button", { class: "link another", type: "button", onclick: () => addLine().role.focus() }, "+ Another value")),
+      el("div", { class: "acct-foot draft-foot" }, say,
+        el("button", { class: "link", type: "button", onclick: () => setAdding(true, { importing: "" }) }, "Import several from Notes or a file"),
+        el("button", { class: "btn", type: "button", onclick: () => discard() }, "Discard"),
+        el("button", { class: "btn primary", type: "submit" }, "Add account"))))),
+    el("datalist", { id: "a-roles" }, ROLES.map(v => el("option", { value: v }))));
+  queueMicrotask(() => fitHeight(f.description));
+  draft = { read, filled, say: tell, focus: () => (data.product || data.account ? f.account : f.product).focus() };
+  return form;
+}
+
+// Put the new account away. What was in it comes back with Undo.
+function discard() {
+  const kept = draft && draft.filled(draft.read()) ? draft.read() : null;
+  setAdding(false);
+  $("#add-btn").focus();
+  if (kept) toast("Put the new account away.", false, { label: "Undo", run: () => { setAdding(true, { draft: kept }); draft?.focus(); } });
+}
+
+// A paste on the page (VK, 4 Dec 2026: "simply paste everything and we should be able to capture all the details").
+// cloakroom reads it on this Mac (cloakroom.py, read_paste) and fills the new account. Lines like KEY=value are a
+// .env file with several accounts: Import reads them and lists them to tick.
+async function pasteIn(text) {
+  const envLines = text.match(/^\s*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=\s*\S/gm) || [];
+  if (envLines.length >= 3) return setAdding(true, { importing: text });
+  const before = draft ? draft.read() : null;
+  if (!draft) setAdding(true, { say: "Reading it…" });
+  else draft.say("Reading it…");
+  let r;
+  try { r = await api("POST", { text }, "/api/paste"); } catch (e) { draft?.say(e.message, true); return; }
+  if (!r.ok) { draft?.say(r.data.error || `Could not read it (error ${r.status}). Try again.`, true); return; }
+  const d = r.data, n = d.credentials.length;
+  setAdding(true, {
+    draft: { product: d.product, url: d.url, account: d.account, description: d.description,
+             groups: before ? before.groups : groupsHere(), lines: d.credentials,
+             guessed: d.by === "model" ? ["product", "url", "account", "description"] : [] },
+    say: !n ? "No keys or passwords in that. Put each value in its own line."
+      : d.by === "model" ? `Filled in ${plural(n, "value")} from your paste. Check what is dotted, then add.`
+      : `Filled in ${plural(n, "value")}. Give it a product and a name, then add.` });
+  draft.focus();
+  if (before && draft.filled(before)) toast("Filled in from the new paste.", false, { label: "Undo", run: () => setAdding(true, { draft: before }) });
+}
+document.addEventListener("paste", e => {
+  if (e.defaultPrevented || !state.valuesOn || document.body.classList.contains("locked")) return;
+  const text = e.clipboardData ? e.clipboardData.getData("text/plain") : "";
+  if (!text.trim()) return;
+  const t = e.target instanceof Element ? e.target : null;
+  if (t && t.closest("input, textarea, [contenteditable]")) {
+    // In a field the paste is that field's, unless an email or a key lands in a name of the new account: then
+    // cloakroom reads it, so a key never sits in a label.
+    const keyish = /^\S{16,}$/.test(text.trim()) && /\d/.test(text) && /[A-Za-z]/.test(text);
+    if (!(t.closest("#draft") && !t.classList.contains("val-in") && (/\n/.test(text.trim()) || keyish))) return;
+  }
+  e.preventDefault();                                // the text, keys and all, never shows on the page
+  pasteIn(text);
+});
+
+// Import (VK, 2 Dec 2026): several accounts at once, from a note, a .env file or Apple Notes.
+function renderImport(box, text) {
+  const close = () => { setAdding(false); $("#add-btn").focus(); };
+  const form = el("form", { class: "add", "data-mode": "import", autocomplete: "off", "aria-label": "Import accounts",
+    onsubmit: e => e.preventDefault(),
+    onkeydown: e => { if (e.key === "Escape" && form.dataset.step !== "review") close(); } });   // a review is not lost to Esc
   form.append(
-    el("div", { class: "add-head" }, title, other),
-    el("div", { class: "manual" },
-      el("fieldset", { class: "shape" }, el("legend", { class: "sr", text: "What kind of account" }),
-        choice("key", "Key", "one value"), choice("login", "Login", "values that work together")),
-      el("div", { class: "grid" },
-        field("a-account", "Name", f.account), field("a-product", "Product", f.product), field("a-url", "URL", f.url),
-        field("a-description", "What it's for", f.description, "span"),
-        el("div", { class: "span" }, el("span", { class: "f", text: "Groups" }), picker.node)),
-      el("div", { class: "heads caps" }, el("span", { text: "What it is" }), el("span", { text: "Value" }),
-        el("span", { class: "nm", text: "Name in code" }), el("span")),
-      rowsBox,
-      el("datalist", { id: "a-roles" }, ROLES.map(v => el("option", { value: v }))),
-      el("div", { class: "foot-row" },
-        el("button", { class: "btn another", type: "button",
-          onclick: () => addRow(rows.length === 1 && /username/i.test(rows[0].role.value) ? "password" : "").role.focus() },
-          icon("plus"), "Another value"),
-        namesButton,
-        problem,
-        el("button", { class: "btn", type: "button", onclick: close }, "Cancel"),
-        el("button", { class: "btn primary", type: "submit" }, "Add account"))),
-    importPanel(close, step => { form.dataset.step = step; }));
-  setMode(state.addMode || "one");                 // the first screen can open Add straight into Import
-  state.addMode = null;
+    el("div", { class: "add-head" }, el("h2", { text: "Import accounts" }),
+      el("button", { class: "link", type: "button", onclick: () => setAdding(true) }, "or add one account")),
+    importPanel(close, step => { form.dataset.step = step; }, text));
   box.replaceChildren(form);
   layDown(form);
+}
+
+// Share keys with AI (VK, 3 Dec 2026: "similar to cloakroom lock we can have a share option there ... you need not show
+// connected to claude code, codex etc ... let the mcp have all the details and instructions so the prompt to AI becomes
+// simple"). A slip under the share button: one line to paste into the agent. cloakroom's MCP server tells the agent the
+// rest (cloakroom.py, MCP_INSTRUCTIONS). Connect shows only while an AI agent on this Mac cannot reach cloakroom yet; it
+// adds cloakroom's MCP server to Claude Code or Codex, for this user. The agent sees names, never values.
+const SHARE_PROMPT = "Set up this project's keys with cloakroom.";
+function setSharing(open) {
+  state.sharing = open;
+  renderShare();
+}
+async function renderShare() {
+  const box = $("#share");
+  $("#share-btn").setAttribute("aria-expanded", String(state.sharing));
+  box.hidden = !state.sharing;
+  if (!state.sharing) { box.replaceChildren(); return; }
+  const copyPrompt = el("button", { class: "icon", type: "button", "aria-label": "Copy the line", title: "Copy" }, icon("copy"));
+  copyPrompt.addEventListener("click", () => navigator.clipboard.writeText(SHARE_PROMPT)
+    .then(() => { showCopied(copyPrompt); toast("Copied. Paste it to your AI agent."); }, () => toast("Could not copy. Try again.", true)));
+  const connect = el("div", { class: "connect" });
+  box.replaceChildren(
+    el("h2", { id: "share-title", text: "Securely share keys with AI" }),
+    connect,
+    el("p", { class: "step", text: "In your project, say this to your AI agent:" }),
+    el("div", { class: "prompt" }, el("p", { text: SHARE_PROMPT }), copyPrompt),
+    el("p", { class: "fine", text: "It gets the names of your keys, never the values, and writes the names into the project's " +
+      ".env file. The values reach the project only when it runs, after your Touch ID." }));
+  layDown(box);
+  copyPrompt.focus();
+  let r;
+  try { r = await api("GET", null, "/api/agents"); } catch (e) { connect.replaceChildren(el("p", { class: "problem", text: e.message })); return; }
+  paintConnect(connect, r);
+}
+
+function paintConnect(box, r) {
+  if (!r.ok) { box.replaceChildren(el("p", { class: "problem", text: r.data.error || `Could not load (error ${r.status}). Try again.` })); return; }
+  if (r.data.note) { box.replaceChildren(el("p", { class: "step", text: r.data.note })); return; }
+  const waiting = r.data.agents.filter(a => a.found && !a.connected);
+  if (!r.data.agents.some(a => a.found)) {
+    box.replaceChildren(el("p", { class: "step", text: "cloakroom works with Claude Code and Codex. Install one, then come back here." }));
+    return;
+  }
+  if (!waiting.length) { box.replaceChildren(); return; }
+  const problem = el("p", { class: "problem", role: "status" });
+  const go = el("button", { class: "btn primary", type: "button" }, "Connect");
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    let res = r;
+    for (const a of waiting) {
+      try { res = await api("POST", { agent: a.id, connect: true }, "/api/agents"); }
+      catch (e) { problem.textContent = e.message; go.disabled = false; return; }
+      if (!res.ok) { problem.textContent = res.data.error || `Could not connect (error ${res.status}). Try again.`; go.disabled = false; return; }
+    }
+    paintConnect(box, res);
+    toast("Connected. Start a new session of your AI agent, then say the line.");
+  });
+  box.replaceChildren(el("p", { text: "First, let your AI agent reach cloakroom." }), go, problem);
 }
 
 // Import (VK, 2 Dec 2026): find the accounts in a note or a text file, show what was found, add the ones you tick.
 // cloakroom reads the text on this Mac. No value comes back to this page: only names, labels and, for each value found, its length. The
 // values wait in cloakroom's memory until you add the accounts, look again, lock, or close the page.
-function importPanel(close, setStep) {
+function importPanel(close, setStep, pasted) {
   const L = state.limits;
   const box = el("div", { class: "importer" });
   const say = el("span", { class: "problem grow", role: "status" });
@@ -1726,10 +2024,10 @@ function importPanel(close, setStep) {
   const text = el("textarea", { id: "i-text", class: "paste", rows: "6", spellcheck: "false", autocomplete: "off",
                                 placeholder: "Paste the note, or the lines of a .env file" });
   const file = el("input", { id: "i-file", type: "file", onchange: () => note("") });
-  const folder = el("input", { id: "i-folder", maxlength: "200", autocomplete: "off", placeholder: "every folder" });
+  const folder = el("input", { id: "i-folder", maxlength: "200", autocomplete: "off", placeholder: "All folders" });
   const inputs = { text: [el("label", { class: "f", for: "i-text", text: "Text" }), text],
                    file: [el("label", { class: "f", for: "i-file", text: "File" }), file],
-                   notes: [el("label", { class: "f", for: "i-folder", text: "Folder in Apple Notes" }), folder] };
+                   notes: [el("label", { class: "f", for: "i-folder", text: "Folder" }), folder] };
   const slot = el("div", { class: "slot" });
   const findBtn = el("button", { class: "btn primary", type: "button", onclick: find }, "Find accounts");
 
@@ -1743,12 +2041,12 @@ function importPanel(close, setStep) {
     slot.replaceChildren(...inputs[source]);
     note("");
     box.replaceChildren(
-      el("fieldset", { class: "shape" }, el("legend", { class: "sr", text: "Where to look" }),
-        choice("text", "Paste text", "a note, a .env"), choice("file", "A text file", "on this Mac"),
-        choice("notes", "Apple Notes", "one folder, or all")),
+      el("fieldset", { class: "shape" }, el("legend", { class: "sr", text: "From" }),
+        choice("text", "Paste", "a note or a .env file"), choice("file", "File", "a text file on this Mac"),
+        choice("notes", "Apple Notes", "one folder or all")),
       slot,
-      el("p", { class: "quiet-note", text: "cloakroom reads it on this Mac only. Nothing is sent anywhere, and no value is shown on this page." }),
-      el("div", { class: "foot-row" }, say, el("button", { class: "btn", type: "button", onclick: close }, "Cancel"), findBtn));
+      el("p", { class: "quiet-note", text: "Read on this Mac only. Nothing is sent anywhere, and no value is shown here." }),
+      el("div", { class: "foot-row" }, say, findBtn));
     if (focus) inputs[source][1].focus();
   }
 
@@ -1758,17 +2056,17 @@ function importPanel(close, setStep) {
     else if (source === "file") {
       const picked = file.files[0];
       if (!picked) return note("Choose a file first.", true);
-      if (picked.size > 2000000) return note("That file is too big. Use a smaller one, or run cloakroom import in your terminal.", true);
+      if (picked.size > 2000000) return note("That file is too big. Try a smaller one.", true);
       body = { source: "text", text: await picked.text(), title: picked.name };
     } else if (!text.value.trim()) return note("Paste some text first.", true);
     else body = { source, text: text.value, title: "Pasted text" };
     // With the page open, cloakroom compares the values it finds with the ones it has. Locked, it can only compare names.
     if (!state.session) await unlock(false);
-    note(source === "notes" ? "Reading Apple Notes. The first time, macOS asks to let your terminal control Notes: allow it. This can take a minute…" : "Looking…");
+    note(source === "notes" ? "Reading Apple Notes… The first time, macOS asks for access to Notes: allow it. This can take a minute." : "Looking…");
     findBtn.disabled = true;
     let r;
     try { r = await api("POST", body, "/api/scan"); } catch (e) { return note(e.message, true); } finally { findBtn.disabled = false; }
-    if (!r.ok) return note(r.data.error || `Not read: error ${r.status}.`, true);
+    if (!r.ok) return note(r.data.error || `Could not read it (error ${r.status}). Try again.`, true);
     text.value = ""; file.value = "";               // cloakroom has it now; the page does not keep the text
     review(r.data);
   }
@@ -1793,7 +2091,7 @@ function importPanel(close, setStep) {
                                   placeholder: "product", "aria-label": `Product of ${a.account}` });
       row.node = el("li", {}, el("label", { class: "tickbox" }, row.tick), row.name, row.product,
         el("div", { class: "vals" }, a.values.map(v => el("div", {}, el("span", { class: "role", text: v.role }),
-          el("code", {}, v.shown.split(/•+/).flatMap((t, i) => i ? [el("span", { class: "bar", "aria-hidden": "true" }), t] : [t])), v.exists ? el("span", { class: "also", text: `left out: ${held(v)}` }) : null))),
+          el("code", {}, v.shown.split(/•+/).flatMap((t, i) => i ? [el("span", { class: "bar", "aria-hidden": "true" }), t] : [t])), v.exists ? el("span", { class: "also", text: `skipped: ${held(v)}` }) : null))),
         el("p", { class: "from" }, el("span", { text: a.where }),
           plain ? el("span", { class: "tag", text: "a setting, not a secret" }) : a.sure ? null : el("span", { class: "tag", text: "not sure" })));
       fresh.push(row);
@@ -1827,7 +2125,7 @@ function importPanel(close, setStep) {
       catch (e) { addBtn.disabled = false; return note(e.message, true); }
       if (!r.ok) {
         addBtn.disabled = false;
-        note(r.data.error || `Not added: error ${r.status}.`, true);
+        note(r.data.error || `Could not add (error ${r.status}). Try again.`, true);
         const row = fresh.find(x => x.id === r.data.id);
         const target = r.data.field === "groups" ? picker.input : row && (r.data.field === "product" ? row.product : row.name);
         if (target) { target.setAttribute("aria-invalid", "true"); target.focus(); }
@@ -1837,25 +2135,24 @@ function importPanel(close, setStep) {
       const keys = new Set(r.data.secrets.map(s => keyOf(s.client, s.product, s.account)));
       state.filter = { ...noFilter(), just: keys };  // show what came in, and only that, until the filter is removed
       state.q = ""; $("#search").value = ""; state.stay.clear();
-      state.adding = false;
       refocus = "search";
-      renderAdding();
+      setAdding(false);
       render();
-      toast(`Added ${plural(keys.size, "account")}. The filter "just added" shows them.`);
+      toast(`Added ${plural(keys.size, "account")}. Showing just those.`);
       showPlain();
     }
 
     box.replaceChildren(...[
       el("div", { class: "found-head" }, summary,
-        fresh.length > 1 ? el("button", { class: "link", type: "button", text: "Tick suggested", onclick: () => tick(r => r.suggested) }) : null,
-        fresh.length > 1 ? el("button", { class: "link", type: "button", text: "None", onclick: () => tick(() => false) }) : null),
-      found.locked ? el("p", { class: "quiet-note", text: `${plural(found.locked, "locked note")} skipped. Unlock in Notes to include.` }) : null,
+        fresh.length > 1 ? el("button", { class: "link", type: "button", text: "Select suggested", onclick: () => tick(r => r.suggested) }) : null,
+        fresh.length > 1 ? el("button", { class: "link", type: "button", text: "Select none", onclick: () => tick(() => false) }) : null),
+      found.locked ? el("p", { class: "quiet-note", text: `Skipped ${plural(found.locked, "locked note")}. Unlock them in Notes to include them.` }) : null,
       found.compared !== "values" && found.accounts.length ? el("p", { class: "quiet-note", text:
-        "cloakroom is locked, so it compared names only, and a key you renamed looks new. Open it with the lock at the top, then look again." }) : null,
+        "cloakroom is locked, so it compared names only: a renamed key may look new. Open cloakroom, then look again." }) : null,
       ...part("To add", ready), ...part("Needs a look", look),
       kept.length ? el("details", { class: "found-more" },
         el("summary", { text: `${kept.length} already in cloakroom` }), el("ul", { class: "held" }, kept)) : null,
-      fresh.length ? el("div", { class: "span" }, el("span", { class: "f", text: "Put them in groups" }), picker.node) : null,
+      fresh.length ? el("div", { class: "span" }, el("span", { class: "f", text: "Add them to groups" }), picker.node) : null,
       el("div", { class: "foot-row" }, say,
         el("button", { class: "btn", type: "button", onclick: () => ask(true) }, fresh.length ? "Back" : "Look somewhere else"),
         fresh.length ? addBtn : el("button", { class: "btn primary", type: "button", onclick: close }, "Done")),
@@ -1866,6 +2163,7 @@ function importPanel(close, setStep) {
   }
 
   ask();
+  if (pasted) { text.value = pasted; queueMicrotask(find); }          // a pasted .env: read it at once
   return box;
 }
 
@@ -1944,7 +2242,7 @@ document.addEventListener("keydown", e => {
 
 $("#lens").append(icon("search"));
 $("#clear").append(icon("x"));
-load();
+if (!window.cloakroomPiece) load();               // a small piece of this page on VK's site uses its functions, and starts nothing
 </script>
 </body>
 </html>
