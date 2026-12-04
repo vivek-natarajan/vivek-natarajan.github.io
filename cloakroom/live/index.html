@@ -392,21 +392,23 @@ body.adding .brand { flex: 1; }
 .adding-view { padding-top: .6rem; }
 /* The slip: ruled paper for a paste. The paste shows as its shape only, every word a grey bar; a value found is ink. */
 .slip-box { margin: 0 0 1.8rem; }
-.slip { position: relative; overflow: hidden; padding: .2rem 1.3rem .7rem; background: var(--paper); border: 1px solid var(--edge); outline: none; }
+.slip { position: relative; display: grid; overflow: hidden; padding: .2rem 1.3rem .7rem; background: var(--paper); border: 1px solid var(--edge); outline: none; }
+.slip > .rules, .slip > .ask { grid-area: 1 / 1; }    /* the ask lies on the ruled paper, and the slip grows to fit it */
 .slip:focus { border-color: var(--ink); }
 .slip .rule { display: flex; align-items: flex-end; gap: .45em; height: 1.8rem; padding-bottom: .4rem; overflow: hidden; border-bottom: 1px solid var(--line); }
 .slip .word { flex: none; height: .6rem; background: color-mix(in srgb, var(--edge) 55%, transparent); transition: background-color .3s ease; }
 .slip .word.found { background: var(--ink); }
 .slip.full .word { transform-origin: left; animation: arrive .2s ease-out var(--at, 0ms) both; }
 @keyframes arrive { from { opacity: 0; transform: scaleX(.2); } }
-.slip .ask { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; padding: 1rem; text-align: center;
+.slip .ask { display: grid; place-content: center; justify-items: center; gap: .6rem; padding: 1rem; text-align: center;
   background: color-mix(in srgb, var(--paper) 80%, transparent); }
 .slip .ask p { margin: 0; }
 .slip .big { font: 400 var(--large)/1.3 var(--serif); }
 .slip .keys { display: flex; gap: .3rem; }
 .slip .keys kbd { min-width: 2.1rem; color: var(--ink); padding: .2rem .5rem; font-size: .9375rem; text-align: center; border: 1px solid var(--ink); border-bottom-width: 3px; }
-.slip .why { max-width: 30rem; font-size: var(--small); color: var(--muted); }
-.adding-view:has(.draft) .slip .why { display: none; }
+.slip .why, .slip .eg { max-width: 42rem; font-size: var(--small); color: var(--muted); text-wrap: balance; }
+.slip .eg { color: var(--ink); }
+.adding-view:has(.draft) .slip :is(.why, .eg) { display: none; }
 .adding-view:has(.draft) .slip .ask { grid-auto-flow: column; align-items: center; gap: 1rem; }
 .slip .more { position: absolute; right: 1.3rem; bottom: .15rem; margin: 0; font-size: var(--small); color: var(--faint); }
 .slip-say { min-height: 1.3rem; margin: .55rem 0 0; font-size: var(--small); color: var(--muted); }
@@ -1236,7 +1238,7 @@ function whereLine(shown) {
 function firstUse() {
   return el("div", { class: "empty-state first" },
     el("p", { class: "lead", text: "Your keys and logins go here: an API key, a token, a password with its username." }),
-    state.valuesOn ? el("p", { text: "Paste an email or a note with a key in it (⌘V), or press Add at the top. To bring in several, Add has Import." }) : null,
+    state.valuesOn ? el("p", { text: "Copy the whole email or note that has the key, and paste it all at once (⌘V), or press Add at the top. To bring in several, Add has Import." }) : null,
     el("p", { text: "cloakroom keeps each value encrypted on this Mac and opens it with Touch ID." }));
 }
 
@@ -1776,7 +1778,7 @@ function renderAdding(how = {}) {
   if (!state.adding) { box.replaceChildren(); return; }
   if (how.importing !== undefined) return renderImport(box, how.importing);
   const form = how.draft || how.typing || how.pasted !== undefined;
-  slip = pasteSlip(how.pasted || "", form ? 3 : 6);
+  slip = pasteSlip(how.pasted || "", form ? 3 : 7);
   const view = el("div", { class: "adding-view", onkeydown: e => {
     if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); discard(); } } }, slip.node);
   view.append(form ? newAccount(how.draft || { groups: groupsHere() }, how.say)
@@ -1817,13 +1819,15 @@ function pasteSlip(text, rows) {
         return bar;
       }))));
   const say = el("p", { class: "slip-say", role: "status" });
-  const node = el("div", { class: "slip" + (text ? " full" : " empty"), id: "slip", tabindex: "-1",
-                           "aria-label": text ? "Your paste, hidden" : "Paste an email or a note here" },
+  const node = el("div", { class: "slip" + (text ? " full" : " empty"), id: "slip", tabindex: "-1", role: "group",
+                           "aria-label": text ? "Your paste, hidden" : "Paste it all at once: an email or a note with a key in it" },
     rules,
+    // The heading asks for everything at once; the examples say what that can be.
     text ? null : el("div", { class: "ask" },
-      el("p", { class: "big", text: "Paste an email or a note" }),
+      el("p", { class: "big", text: "Paste it all at once" }),
       el("p", { class: "keys" }, el("kbd", { text: "⌘" }), el("kbd", { text: "V" })),
-      el("p", { class: "why", text: "cloakroom finds the keys in it and fills in the account. It is read on this Mac only." })),
+      el("p", { class: "eg", text: "An email with a new key, a note with a login, a message from your team…" }),
+      el("p", { class: "why", text: "cloakroom finds the keys and fills in the account, on this Mac only." })),
     lines.length > shown.length ? el("p", { class: "more", text: `and ${plural(lines.length - shown.length, "more line")}` }) : null);
   return {
     node: el("div", { class: "slip-box" }, node, say),
@@ -2009,7 +2013,7 @@ function newAccount(data, said) {
   }
 
   const form = el("form", { class: "draft", id: "draft", tabindex: "-1", autocomplete: "off",
-                            "aria-label": "New account. Paste an email or a note, or type it.",
+                            "aria-label": "New account. Paste it all at once, or type it.",
                             onsubmit: e => { e.preventDefault(); submit(); } });
   form.append(el("section", { class: "section" },
     el("div", { class: "section-head" }, el("h2", {}, f.product), el("span", { class: "head-url" }, f.url),
