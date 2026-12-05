@@ -180,7 +180,7 @@ main { padding-top: .6rem; }
 .top .btn svg.i { transition: transform .24s cubic-bezier(.16, 1, .3, 1), opacity .16s ease; }
 #add-btn[aria-expanded="true"] svg.i { transform: rotate(45deg); }
 .btn.primary, .btn.primary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.btn:disabled { opacity: .55; cursor: default; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .55; cursor: default; }
 .banner { margin: 0 0 1.4rem; padding: .7rem .9rem; border: 1px solid var(--red); }
 .banner b { color: var(--red); font-weight: 400; }
 
@@ -344,18 +344,20 @@ button.val:hover .bar { background: var(--sub); }
 /* The Add form reads top down: the name, what it holds and its value, the product. The rest waits under More details. */
 .add .shape legend:not(.sr) { display: block; width: 100%; margin-bottom: .35rem; padding: 0; }
 .add .f .hint { margin-left: .5rem; color: var(--faint); }
-/* Share keys with AI: a slip that opens under its button, beside the lock, over the list, so nothing below moves. */
+/* Share keys with AI, and About: a slip that opens under its button, beside the lock, over the list, so nothing below moves. */
 .brand { position: relative; }
-.share-pop { position: absolute; z-index: 7; top: calc(100% + .5rem); left: 0; width: min(27rem, calc(100vw - 32px)); padding: 1rem 1.1rem 1.05rem; background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--slip); }
-.share-pop h2 { margin: 0 0 .7rem; font: 400 var(--large)/1.3 var(--serif); }
-.share-pop .step { margin: 0 0 .45rem; font-size: var(--small); color: var(--muted); }
-.share-pop .prompt { display: flex; align-items: center; gap: .6rem; padding: .45rem .45rem .45rem .75rem; border: 1px solid var(--line); }
-.share-pop .prompt p { flex: 1; margin: 0; font: 300 1rem/1.45 var(--serif); color: var(--ink); }
-.share-pop .connect:empty, .share-pop .problem:empty { display: none; }
-.share-pop .connect { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-.share-pop .connect p { margin: 0; }
-.share-pop .connect .problem { flex-basis: 100%; }
-.share-pop .fine { margin: .9rem 0 0; font: 300 .875rem/1.5 var(--serif); color: var(--sub); }
+.pop { position: absolute; z-index: 7; top: calc(100% + .5rem); left: 0; width: min(27rem, calc(100vw - 32px)); padding: 1rem 1.1rem 1.05rem; background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--slip); }
+.pop h2 { margin: 0 0 .7rem; font: 400 var(--large)/1.3 var(--serif); }
+.pop .step { margin: 0 0 .45rem; font-size: var(--small); color: var(--muted); }
+.pop .prompt { display: flex; align-items: center; gap: .6rem; padding: .45rem .45rem .45rem .75rem; border: 1px solid var(--line); }
+.pop .prompt p { flex: 1; margin: 0; font: 300 1rem/1.45 var(--serif); color: var(--ink); }
+.pop .connect:empty, .pop .problem:empty { display: none; }
+.pop .connect { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.pop .connect p { margin: 0; }
+.pop .connect .problem { flex-basis: 100%; }
+.pop .version { margin: -.35rem 0 .8rem; font-size: var(--small); color: var(--muted); }
+.pop .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .7rem; }
+.pop .fine { margin: .9rem 0 0; font: 300 .875rem/1.5 var(--serif); color: var(--sub); }
 .add-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.2rem; margin-bottom: .8rem; }
 .add-head h2 { margin: 0; }
 
@@ -387,7 +389,7 @@ button.val:hover .bar { background: var(--sub); }
 .field-problem { display: block; margin: .15rem 0 .3rem; list-style: none; }
 .draft .line + .field-problem { margin-left: 12.3rem; }
 /* While you add, Add is the only thing on the page (VK, 4 Dec 2026: "I'm losing focus when I'm adding this"). */
-body.adding #list, body.adding .foot, body.adding .finder, body.adding #share-btn, body.adding #names-only { display: none; }
+body.adding #list, body.adding .foot, body.adding .finder, body.adding #share-btn, body.adding #about-btn, body.adding #names-only { display: none; }
 body.adding .brand { flex: 1; }
 .adding-view { padding-top: .6rem; }
 /* The slip: ruled paper for a paste. The paste shows as its shape only, every word a grey bar; a value found is ink. */
@@ -518,7 +520,10 @@ body.adding .brand { flex: 1; }
       <button class="icon" id="lock-btn" type="button" hidden></button>
       <button class="icon" id="share-btn" type="button" aria-expanded="false" aria-controls="share"
               aria-label="Share keys with AI" title="Share keys with AI" hidden></button>
-      <section class="share-pop" id="share" role="dialog" aria-labelledby="share-title" hidden></section>
+      <section class="pop" id="share" role="dialog" aria-labelledby="share-title" hidden></section>
+      <button class="icon" id="about-btn" type="button" aria-expanded="false" aria-controls="about"
+              aria-label="About cloakroom and its updates" title="About cloakroom" hidden></button>
+      <section class="pop" id="about" role="dialog" aria-labelledby="about-title" hidden></section>
     </div>
     <div class="finder">
       <div class="find" id="find">
@@ -561,7 +566,7 @@ body.adding .brand { flex: 1; }
 // label that looks like a secret value.
 (() => {
   "use strict";
-  const DATA = {"first": {"secrets": [{"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "STRIPE_SECRET_KEY", "kind": "secret", "role": "secret key", "account": "Shop checkout", "product": "Stripe", "url": "dashboard.stripe.com", "groups": ["Atlas"], "description": "Charges for the Atlas web shop", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "STRIPE_TEST_SECRET_KEY", "kind": "secret", "role": "secret key", "account": "Test mode", "product": "Stripe", "url": "dashboard.stripe.com", "groups": ["Atlas"], "description": "For local runs and CI", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "OPENAI_API_KEY", "kind": "secret", "role": "API key", "account": "Atlas assistant", "product": "OpenAI", "url": "platform.openai.com", "groups": ["Atlas"], "description": "The support chat in Atlas", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "OPENAI_EVALS_API_KEY", "kind": "secret", "role": "API key", "account": "Evals", "product": "OpenAI", "url": "platform.openai.com", "groups": [], "description": "Old prompt tests", "status": "inactive"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "GITHUB_DEPLOY_TOKEN", "kind": "token", "role": "access token", "account": "Deploy bot", "product": "GitHub", "url": "github.com", "groups": ["Atlas", "Kite"], "description": "Pushes release tags", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "AWS_PHOTO_UPLOADS_ACCESS_KEY_ID", "kind": "username", "role": "access key ID", "account": "Photo uploads", "product": "Amazon Web Services", "url": "console.aws.amazon.com", "groups": ["Kite"], "description": "The bucket for Kite's photos", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "AWS_PHOTO_UPLOADS_SECRET_ACCESS_KEY", "kind": "secret", "role": "secret access key", "account": "Photo uploads", "product": "Amazon Web Services", "url": "console.aws.amazon.com", "groups": ["Kite"], "description": "The bucket for Kite's photos", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "ATLAS_DB_HOST", "kind": "setting", "role": "server URL", "account": "Atlas database", "product": "Supabase", "url": "supabase.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "ATLAS_DB_USER", "kind": "username", "role": "username", "account": "Atlas database", "product": "Supabase", "url": "supabase.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "ATLAS_DB_PASSWORD", "kind": "password", "role": "password", "account": "Atlas database", "product": "Supabase", "url": "supabase.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "VERCEL_TOKEN", "kind": "token", "role": "token", "account": "Kite deploys", "product": "Vercel", "url": "vercel.com", "groups": ["Kite"], "description": "Preview builds", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "TWILIO_ACCOUNT_SID", "kind": "setting", "role": "account SID", "account": "Order texts", "product": "Twilio", "url": "console.twilio.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "TWILIO_AUTH_TOKEN", "kind": "secret", "role": "auth token", "account": "Order texts", "product": "Twilio", "url": "console.twilio.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "HOME_ROUTER_USERNAME", "kind": "username", "role": "username", "account": "Home router", "product": "Netgear", "url": "192.168.1.1", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "HOME_ROUTER_PASSWORD", "kind": "password", "role": "password", "account": "Home router", "product": "Netgear", "url": "192.168.1.1", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "FAMILY_MAIL_USERNAME", "kind": "username", "role": "username", "account": "Family mail", "product": "Gmail", "url": "mail.google.com", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "FAMILY_MAIL_PASSWORD", "kind": "password", "role": "password", "account": "Family mail", "product": "Gmail", "url": "mail.google.com", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "CLOUDFLARE_DNS_TOKEN", "kind": "token", "role": "API token", "account": "DNS edits", "product": "Cloudflare", "url": "dash.cloudflare.com", "groups": [], "description": "Before the move to Vercel", "status": "archived"}], "kinds": ["password", "username", "secret", "token", "private key", "connection string", "setting"], "limits": {"account": 60, "role": 40, "product": 40, "url": 200, "description": 500}, "group_max": 80, "statuses": ["active", "inactive", "archived"], "values": true, "stale": false}, "values": {"STRIPE_SECRET_KEY": "sk_live_EXAMPLE-made-up-key", "STRIPE_TEST_SECRET_KEY": "sk_test_EXAMPLE-made-up-key", "OPENAI_API_KEY": "sk-proj-EXAMPLE-made-up-key", "OPENAI_EVALS_API_KEY": "sk-proj-EXAMPLE-old-made-up-key", "GITHUB_DEPLOY_TOKEN": "ghp_EXAMPLE-made-up-token", "AWS_PHOTO_UPLOADS_ACCESS_KEY_ID": "AKIA-EXAMPLE-KEY-ID", "AWS_PHOTO_UPLOADS_SECRET_ACCESS_KEY": "EXAMPLE/made-up/secret-access-key", "ATLAS_DB_HOST": "db.atlas-example.supabase.co", "ATLAS_DB_USER": "postgres", "ATLAS_DB_PASSWORD": "Fake-Atlas-Db-Pass-2026", "VERCEL_TOKEN": "vcp_EXAMPLE-made-up-token", "TWILIO_ACCOUNT_SID": "AC-EXAMPLE-account-sid", "TWILIO_AUTH_TOKEN": "EXAMPLE-made-up-auth-token", "HOME_ROUTER_USERNAME": "admin", "HOME_ROUTER_PASSWORD": "Fake-Router-Pass-11", "FAMILY_MAIL_USERNAME": "family@example.com", "FAMILY_MAIL_PASSWORD": "Fake-Family-Mail-42", "CLOUDFLARE_DNS_TOKEN": "EXAMPLE-made-up-dns-token"}, "client": "Personal", "name": "^[A-Z][A-Z0-9_]{0,63}$"};
+  const DATA = {"first": {"secrets": [{"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "STRIPE_SECRET_KEY", "kind": "secret", "role": "secret key", "account": "Shop checkout", "product": "Stripe", "url": "dashboard.stripe.com", "groups": ["Atlas"], "description": "Charges for the Atlas web shop", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "STRIPE_TEST_SECRET_KEY", "kind": "secret", "role": "secret key", "account": "Test mode", "product": "Stripe", "url": "dashboard.stripe.com", "groups": ["Atlas"], "description": "For local runs and CI", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "OPENAI_API_KEY", "kind": "secret", "role": "API key", "account": "Atlas assistant", "product": "OpenAI", "url": "platform.openai.com", "groups": ["Atlas"], "description": "The support chat in Atlas", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "OPENAI_EVALS_API_KEY", "kind": "secret", "role": "API key", "account": "Evals", "product": "OpenAI", "url": "platform.openai.com", "groups": [], "description": "Old prompt tests", "status": "inactive"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "GITHUB_DEPLOY_TOKEN", "kind": "token", "role": "access token", "account": "Deploy bot", "product": "GitHub", "url": "github.com", "groups": ["Atlas", "Kite"], "description": "Pushes release tags", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "AWS_PHOTO_UPLOADS_ACCESS_KEY_ID", "kind": "username", "role": "access key ID", "account": "Photo uploads", "product": "Amazon Web Services", "url": "console.aws.amazon.com", "groups": ["Kite"], "description": "The bucket for Kite's photos", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "AWS_PHOTO_UPLOADS_SECRET_ACCESS_KEY", "kind": "secret", "role": "secret access key", "account": "Photo uploads", "product": "Amazon Web Services", "url": "console.aws.amazon.com", "groups": ["Kite"], "description": "The bucket for Kite's photos", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "ATLAS_DB_HOST", "kind": "setting", "role": "server URL", "account": "Atlas database", "product": "Supabase", "url": "supabase.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "ATLAS_DB_USER", "kind": "username", "role": "username", "account": "Atlas database", "product": "Supabase", "url": "supabase.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "ATLAS_DB_PASSWORD", "kind": "password", "role": "password", "account": "Atlas database", "product": "Supabase", "url": "supabase.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "VERCEL_TOKEN", "kind": "token", "role": "token", "account": "Kite deploys", "product": "Vercel", "url": "vercel.com", "groups": ["Kite"], "description": "Preview builds", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "TWILIO_ACCOUNT_SID", "kind": "setting", "role": "account SID", "account": "Order texts", "product": "Twilio", "url": "console.twilio.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "TWILIO_AUTH_TOKEN", "kind": "secret", "role": "auth token", "account": "Order texts", "product": "Twilio", "url": "console.twilio.com", "groups": ["Atlas"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "HOME_ROUTER_USERNAME", "kind": "username", "role": "username", "account": "Home router", "product": "Netgear", "url": "192.168.1.1", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "HOME_ROUTER_PASSWORD", "kind": "password", "role": "password", "account": "Home router", "product": "Netgear", "url": "192.168.1.1", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "FAMILY_MAIL_USERNAME", "kind": "username", "role": "username", "account": "Family mail", "product": "Gmail", "url": "mail.google.com", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "FAMILY_MAIL_PASSWORD", "kind": "password", "role": "password", "account": "Family mail", "product": "Gmail", "url": "mail.google.com", "groups": ["Home"], "description": "", "status": "active"}, {"client": "Personal", "env": "-", "check": false, "added": "2026-12-02", "name": "CLOUDFLARE_DNS_TOKEN", "kind": "token", "role": "API token", "account": "DNS edits", "product": "Cloudflare", "url": "dash.cloudflare.com", "groups": [], "description": "Before the move to Vercel", "status": "archived"}], "kinds": ["password", "username", "secret", "token", "private key", "connection string", "setting"], "limits": {"account": 60, "role": 40, "product": 40, "url": 200, "description": 500}, "group_max": 80, "statuses": ["active", "inactive", "archived"], "values": true, "stale": false, "app": null}, "values": {"STRIPE_SECRET_KEY": "sk_live_EXAMPLE-made-up-key", "STRIPE_TEST_SECRET_KEY": "sk_test_EXAMPLE-made-up-key", "OPENAI_API_KEY": "sk-proj-EXAMPLE-made-up-key", "OPENAI_EVALS_API_KEY": "sk-proj-EXAMPLE-old-made-up-key", "GITHUB_DEPLOY_TOKEN": "ghp_EXAMPLE-made-up-token", "AWS_PHOTO_UPLOADS_ACCESS_KEY_ID": "AKIA-EXAMPLE-KEY-ID", "AWS_PHOTO_UPLOADS_SECRET_ACCESS_KEY": "EXAMPLE/made-up/secret-access-key", "ATLAS_DB_HOST": "db.atlas-example.supabase.co", "ATLAS_DB_USER": "postgres", "ATLAS_DB_PASSWORD": "Fake-Atlas-Db-Pass-2026", "VERCEL_TOKEN": "vcp_EXAMPLE-made-up-token", "TWILIO_ACCOUNT_SID": "AC-EXAMPLE-account-sid", "TWILIO_AUTH_TOKEN": "EXAMPLE-made-up-auth-token", "HOME_ROUTER_USERNAME": "admin", "HOME_ROUTER_PASSWORD": "Fake-Router-Pass-11", "FAMILY_MAIL_USERNAME": "family@example.com", "FAMILY_MAIL_PASSWORD": "Fake-Family-Mail-42", "CLOUDFLARE_DNS_TOKEN": "EXAMPLE-made-up-dns-token"}, "client": "Personal", "name": "^[A-Z][A-Z0-9_]{0,63}$"};
   const secrets = DATA.first.secrets;                 // the labels the page lists; an added account goes here
   const values = DATA.values;                         // name -> made-up value
   const { limits, statuses, group_max: groupMax } = DATA.first;
@@ -687,6 +692,7 @@ body.adding .brand { flex: 1; }
     note: "This preview connects to nothing. On your Mac, cloakroom connects to your AI agent here.",
   });
   const connectIsOff = () => answer(400, { error: "Connecting works in cloakroom on your Mac, not in this preview." });
+  const aboutIsOff = () => answer(400, { error: "About and updates come with cloakroom for Mac." });   // a 404 here means "no answer"
 
   const ANSWERS = {
     "GET /api/secrets": () => answer(200, DATA.first),
@@ -702,6 +708,9 @@ body.adding .brand { flex: 1; }
     "POST /api/copied": () => answer(200, { secrets: [] }),     // only the Mac app sends what you copied
     "GET /api/agents": agents,
     "POST /api/agents": connectIsOff,
+    // About and updates live in cloakroom for Mac. The preview's first answer has no app version, so it shows no About.
+    "GET /api/update": aboutIsOff,
+    "POST /api/update": aboutIsOff,
   };
 
   // Every call the page makes comes here. None goes to a network.
@@ -751,6 +760,8 @@ const state = {
   menu: null,             // the account whose ⋯ menu is open; one at a time
   adding: false,
   sharing: false,         // the Share keys with AI slip is open
+  about: false,           // the About slip is open
+  app: "",                // the version of cloakroom for Mac this page runs in; empty in a browser: no About
   moving: null,           // the account whose ⋯ shows the product field, to move it
   stay: new Set(),        // accounts saved while a search is on stay in view until the search changes
 };
@@ -789,6 +800,7 @@ const ICONS = {
   go: '<path class="go" d="M8 5l11 7-11 7z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 10.5V17"/><path d="M12 7v1.6"/>',
   finger: '<path d="M7 17.5c.9-1.7 1.4-3.6 1.4-5.5a3.6 3.6 0 0 1 7.2 0c0 1.4-.1 2.8-.4 4.1"/><path d="M12 12c0 3-.8 5.8-2.3 8.2"/><path d="M4.6 15c.4-1 .6-2 .6-3a6.8 6.8 0 0 1 11.3-5.1"/><path d="M18.6 9.4c.2.8.3 1.7.3 2.6 0 2.5-.4 4.9-1.2 7.2"/><path d="M15 19.5c.2-.6.4-1.2.5-1.8"/>',
 };
 function icon(name) {
@@ -878,11 +890,13 @@ function fatal(message) {
 async function load() {
   $("#add-btn").replaceChildren(icon("plus"), el("span", { class: "label", text: "Add" }));
   $("#share-btn").replaceChildren(icon("share"));
+  $("#about-btn").replaceChildren(icon("info"));
   // Add opens on the paste box: VK's usual move is Add, then ⌘V (4 Dec 2026). Focus on Name sent an email, keys and
   // all, into a label in plain view.
   // Add opens the new account with the cursor on it, so ⌘V right away fills it (VK's usual move: Add, then ⌘V).
   $("#add-btn").addEventListener("click", () => { if (state.adding) return draft ? discard() : setAdding(false); setAdding(true); slip?.focus(); });
   $("#share-btn").addEventListener("click", () => setSharing(!state.sharing));
+  $("#about-btn").addEventListener("click", () => setAbout(!state.about));
   $("#lock-pad").replaceChildren(padlock(false));
   $("#open-btn").replaceChildren(icon("finger"), "Open with Touch ID");
   $("#open-btn").addEventListener("click", () => unlock(true));
@@ -892,7 +906,9 @@ async function load() {
   let r;
   try { r = await api("GET"); } catch { return fatal("cloakroom is not running. Open it again."); }
   if (!r.ok) return fatal(r.data.error || `cloakroom could not load (error ${r.status}). Open it again.`);
-  Object.assign(state, { secrets: r.data.secrets, limits: r.data.limits, groupMax: r.data.group_max || 80, valuesOn: r.data.values !== false });
+  Object.assign(state, { secrets: r.data.secrets, limits: r.data.limits, groupMax: r.data.group_max || 80, valuesOn: r.data.values !== false,
+                         app: r.data.app || "" });
+  $("#about-btn").hidden = !state.app;
   if (r.data.stale) {
     $("#banner").replaceChildren(el("b", { text: "cloakroom was updated. " }), "Open it again to use the new version.");
     $("#banner").hidden = false;
@@ -1696,14 +1712,16 @@ function saveProduct(product, change) {
   });
 }
 
-// Esc closes the share slip, and gives the cursor back to its button; so does a click anywhere outside it.
+// Esc closes the share slip or About, and gives the cursor back to its button; so does a click anywhere outside it.
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || !state.sharing || e.defaultPrevented) return;
-  setSharing(false);
-  $("#share-btn").focus();
+  if (e.key !== "Escape" || e.defaultPrevented || !(state.sharing || state.about)) return;
+  if (state.sharing) { setSharing(false); $("#share-btn").focus(); }
+  else { setAbout(false); $("#about-btn").focus(); }
 });
 document.addEventListener("click", e => {
-  if (state.sharing && e.target.closest && !e.target.closest("#share, #share-btn")) setSharing(false);
+  if (!e.target.closest) return;
+  if (state.sharing && !e.target.closest("#share, #share-btn")) setSharing(false);
+  if (state.about && !e.target.closest("#about, #about-btn")) setAbout(false);
 });
 
 // Esc closes the menu; so does a click anywhere outside it.
@@ -1793,6 +1811,7 @@ function focusOnAdding(on) {
   if (document.body.classList.contains("adding") === on) return;
   document.body.classList.toggle("adding", on);
   if (on && state.sharing) setSharing(false);       // its button goes away with the list, so the slip goes too
+  if (on && state.about) setAbout(false);
   if (on && state.panel) closePanel();
   window.scrollTo({ top: 0 });
   if (!on && !stillness()) $("#list").animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: EASE });
@@ -2178,6 +2197,7 @@ function renderImport(box, text) {
 // adds cloakroom's MCP server to Claude Code or Codex, for this user. The agent sees names, never values.
 const SHARE_PROMPT = "Set up this project's keys with cloakroom.";
 function setSharing(open) {
+  if (open && state.about) setAbout(false);
   state.sharing = open;
   renderShare();
 }
@@ -2228,6 +2248,84 @@ function paintConnect(box, r) {
   });
   box.replaceChildren(el("p", { text: "First, let your AI agent reach cloakroom." }), go, problem);
 }
+
+// About (VK, 5 Dec 2026: "let's add a profile or about or settings or anything to make it visible in the app ... for
+// me to update or auto update"). Only in cloakroom for Mac: the version running, what the quiet look at each open last
+// found, and Check for updates, which looks now. A newer version is installed for the next open; Restart opens it now.
+function setAbout(open) {
+  if (open && state.sharing) setSharing(false);
+  state.about = open;
+  renderAbout();
+}
+function when(at) {
+  const d = new Date(at), time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? `today at ${time}`
+    : `${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })} at ${time}`;
+}
+async function renderAbout() {
+  const box = $("#about");
+  $("#about-btn").setAttribute("aria-expanded", String(state.about));
+  box.hidden = !state.about;
+  if (!state.about) { box.replaceChildren(); return; }
+  const status = el("p", { class: "step", role: "status" });
+  const look = el("button", { class: "btn", type: "button" }, "Check for updates");
+  const row = el("div", { class: "row" }, look);
+  box.replaceChildren(
+    el("h2", { id: "about-title", text: "About cloakroom" }),
+    el("p", { class: "version", text: `Version ${state.app}` }),
+    status, row,
+    el("p", { class: "fine", text: "cloakroom updates itself. When it opens, at most once a day, it looks for a new " +
+      "version. It installs only a version signed with cloakroom's release key, and the next open runs it." }));
+  layDown(box);
+  look.focus();
+  const here = () => box.contains(status);                   // false once the slip is closed, or opened again
+  const call = async method => {
+    try { return await api(method, method === "POST" ? {} : null, "/api/update"); }
+    catch (e) { return { ok: false, data: { error: e.message } }; }
+  };
+  // Not `disabled` while it looks: a disabled button drops the cursor, and Restart could not take it over.
+  const busy = on => {
+    look.setAttribute("aria-disabled", String(on));
+    look.textContent = on ? "Looking…" : "Check for updates";
+    if (on) status.textContent = "";
+  };
+  // A look downloads the new version, so it can take a while: cloakroom answers at once, and the page asks again.
+  async function follow(r, asked) {
+    while (r.ok && r.data.looking && here()) {
+      asked = true;
+      busy(true);
+      await new Promise(done => setTimeout(done, 1500));      // not wait(): less motion must not mean asking non-stop
+      r = await call("GET");
+    }
+    if (!here()) return;
+    busy(false);
+    if (!r.ok) { status.textContent = r.data.error || `Could not look (error ${r.status}). Try again later.`; return; }
+    const { version, installed, looked, said } = r.data;
+    if (installed && installed !== version) {
+      status.textContent = `cloakroom ${installed} is installed. Restart cloakroom to use it.`;
+      const again = el("button", { class: "btn primary", type: "button", onclick: restart }, "Restart cloakroom");
+      const hadFocus = box.contains(document.activeElement);
+      row.replaceChildren(again);
+      if (hadFocus || asked) again.focus();                    // the button that had the cursor is gone
+      return;
+    }
+    status.textContent = asked && said ? said : looked ? `Last looked ${when(looked.at)}. ${looked.said}` : "";
+  }
+  look.addEventListener("click", async () => {
+    if (look.getAttribute("aria-disabled") === "true") return;
+    busy(true);
+    follow(await call("POST"), true);
+  });
+  const first = await call("GET");
+  if (look.getAttribute("aria-disabled") !== "true") follow(first, false);   // a look pressed meanwhile says its own
+}
+// cloakroom for Mac's window opens the app again (share/app/window.swift). In a browser there is no window to ask.
+function restart() {
+  const app = window.webkit?.messageHandlers?.cloakroom;
+  if (app) app.postMessage("restart");
+  else toast("Quit cloakroom and open it again to use the new version.");
+}
+window.cloakroomRestartFailed = () => toast("Could not open cloakroom again. Quit it, then open it again.", true);
 
 // Import (VK, 2 Dec 2026): find the accounts in a note or a text file, show what was found, add the ones you tick.
 // cloakroom reads the text on this Mac. No value comes back to this page: only names, labels and, for each value found, its length. The
