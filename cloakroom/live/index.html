@@ -344,7 +344,7 @@ button.val:hover .bar { background: var(--sub); }
 /* The Add form reads top down: the name, what it holds and its value, the product. The rest waits under More details. */
 .add .shape legend:not(.sr) { display: block; width: 100%; margin-bottom: .35rem; padding: 0; }
 .add .f .hint { margin-left: .5rem; color: var(--faint); }
-/* Share keys with AI, and About: a slip that opens under its button, beside the lock, over the list, so nothing below moves. */
+/* Connect an AI agent, and About: a slip that opens under its button, beside the lock, over the list, so nothing below moves. */
 .brand { position: relative; }
 .pop { position: absolute; z-index: 7; top: calc(100% + .5rem); left: 0; width: min(27rem, calc(100vw - 32px)); padding: 1rem 1.1rem 1.05rem; background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--slip); }
 .pop h2 { margin: 0 0 .7rem; font: 400 var(--large)/1.3 var(--serif); }
@@ -389,7 +389,7 @@ button.val:hover .bar { background: var(--sub); }
 .field-problem { display: block; margin: .15rem 0 .3rem; list-style: none; }
 .draft .line + .field-problem { margin-left: 12.3rem; }
 /* While you add, Add is the only thing on the page (VK, 4 Dec 2026: "I'm losing focus when I'm adding this"). */
-body.adding #list, body.adding .foot, body.adding .finder, body.adding #share-btn, body.adding #about-btn, body.adding #names-only { display: none; }
+body.adding #list, body.adding .foot, body.adding .finder, body.adding #connect-btn, body.adding #about-btn, body.adding #names-only { display: none; }
 body.adding .brand { flex: 1; }
 .adding-view { padding-top: .6rem; }
 /* The slip: ruled paper for a paste. The paste shows as its shape only, every word a grey bar; a value found is ink. */
@@ -518,9 +518,9 @@ body.adding .brand { flex: 1; }
     <div class="brand">
       <h1 class="mark">Cloakroom</h1>
       <button class="icon" id="lock-btn" type="button" hidden></button>
-      <button class="icon" id="share-btn" type="button" aria-expanded="false" aria-controls="share"
-              aria-label="Share keys with AI" title="Share keys with AI" hidden></button>
-      <section class="pop" id="share" role="dialog" aria-labelledby="share-title" hidden></section>
+      <button class="icon" id="connect-btn" type="button" aria-expanded="false" aria-controls="connect-slip"
+              aria-label="Connect an AI agent" title="Connect" hidden></button>
+      <section class="pop" id="connect-slip" role="dialog" aria-labelledby="connect-title" hidden></section>
       <button class="icon" id="about-btn" type="button" aria-expanded="false" aria-controls="about"
               aria-label="About cloakroom and its updates" title="About cloakroom" hidden></button>
       <section class="pop" id="about" role="dialog" aria-labelledby="about-title" hidden></section>
@@ -759,7 +759,7 @@ const state = {
   plain: new Map(),       // key name -> value, for what is not a secret (a username, a server URL): on show while open
   menu: null,             // the account whose ⋯ menu is open; one at a time
   adding: false,
-  sharing: false,         // the Share keys with AI slip is open
+  connectOpen: false,     // the Connect an AI agent slip is open
   about: false,           // the About slip is open
   app: "",                // the version of cloakroom for Mac this page runs in; empty in a browser: no About
   moving: null,           // the account whose ⋯ shows the product field, to move it
@@ -788,7 +788,8 @@ const ICONS = {
   copy: '<rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  share: '<path d="M8.5 9.5H5V21h14V9.5h-3.5"/><path d="M12 15V3.5M8 7.5l4-4 4 4"/>',
+  // A plug: two pins, a body, a cord. Connect an AI agent; the box with an arrow would say "share", which is for people.
+  connect: '<path d="M9 2.5v5M15 2.5v5"/><path d="M6 7.5h12v5l-3.5 3.5h-5L6 12.5z"/><path d="M12 16v5.5"/>',
   link: '<path d="M10 14l4-4"/><path d="M8.6 11.4L6 14a2.8 2.8 0 0 0 4 4l2.6-2.6"/><path d="M15.4 12.6L18 10a2.8 2.8 0 0 0-4-4l-2.6 2.6"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   // Drawn for cloakroom. The padlock's shackle is its own path, behind the body, so it can swing open.
@@ -889,13 +890,13 @@ function fatal(message) {
 
 async function load() {
   $("#add-btn").replaceChildren(icon("plus"), el("span", { class: "label", text: "Add" }));
-  $("#share-btn").replaceChildren(icon("share"));
+  $("#connect-btn").replaceChildren(icon("connect"));
   $("#about-btn").replaceChildren(icon("info"));
   // Add opens on the paste box: VK's usual move is Add, then ⌘V (4 Dec 2026). Focus on Name sent an email, keys and
   // all, into a label in plain view.
   // Add opens the new account with the cursor on it, so ⌘V right away fills it (VK's usual move: Add, then ⌘V).
   $("#add-btn").addEventListener("click", () => { if (state.adding) return draft ? discard() : setAdding(false); setAdding(true); slip?.focus(); });
-  $("#share-btn").addEventListener("click", () => setSharing(!state.sharing));
+  $("#connect-btn").addEventListener("click", () => setConnectOpen(!state.connectOpen));
   $("#about-btn").addEventListener("click", () => setAbout(!state.about));
   $("#lock-pad").replaceChildren(padlock(false));
   $("#open-btn").replaceChildren(icon("finger"), "Open with Touch ID");
@@ -917,7 +918,7 @@ async function load() {
     $("#banner").hidden = false;
   }
   $("#add-btn").hidden = !state.valuesOn;
-  $("#share-btn").hidden = !state.valuesOn;        // an agent started the page: it does not connect agents
+  $("#connect-btn").hidden = !state.valuesOn;      // an agent started the page: it does not connect agents
   $("#how").hidden = !state.valuesOn;              // an agent started the page: nothing can be shown or copied
   try {
     render();
@@ -1712,15 +1713,15 @@ function saveProduct(product, change) {
   });
 }
 
-// Esc closes the share slip or About, and gives the cursor back to its button; so does a click anywhere outside it.
+// Esc closes the Connect slip or About, and gives the cursor back to its button; so does a click anywhere outside it.
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || e.defaultPrevented || !(state.sharing || state.about)) return;
-  if (state.sharing) { setSharing(false); $("#share-btn").focus(); }
+  if (e.key !== "Escape" || e.defaultPrevented || !(state.connectOpen || state.about)) return;
+  if (state.connectOpen) { setConnectOpen(false); $("#connect-btn").focus(); }
   else { setAbout(false); $("#about-btn").focus(); }
 });
 document.addEventListener("click", e => {
   if (!e.target.closest) return;
-  if (state.sharing && !e.target.closest("#share, #share-btn")) setSharing(false);
+  if (state.connectOpen && !e.target.closest("#connect-slip, #connect-btn")) setConnectOpen(false);
   if (state.about && !e.target.closest("#about, #about-btn")) setAbout(false);
 });
 
@@ -1810,7 +1811,7 @@ function renderAdding(how = {}) {
 function focusOnAdding(on) {
   if (document.body.classList.contains("adding") === on) return;
   document.body.classList.toggle("adding", on);
-  if (on && state.sharing) setSharing(false);       // its button goes away with the list, so the slip goes too
+  if (on && state.connectOpen) setConnectOpen(false);   // its button goes away with the list, so the slip goes too
   if (on && state.about) setAbout(false);
   if (on && state.panel) closePanel();
   window.scrollTo({ top: 0 });
@@ -2190,31 +2191,33 @@ function renderImport(box, text) {
   layDown(form);
 }
 
-// Share keys with AI (VK, 3 Dec 2026: "similar to cloakroom lock we can have a share option there ... you need not show
+// Connect an AI agent (VK, 3 Dec 2026: "similar to cloakroom lock we can have a share option there ... you need not show
 // connected to claude code, codex etc ... let the mcp have all the details and instructions so the prompt to AI becomes
-// simple"). A slip under the share button: one line to paste into the agent. cloakroom's MCP server tells the agent the
-// rest (cloakroom.py, MCP_INSTRUCTIONS). Connect shows only while an AI agent on this Mac cannot reach cloakroom yet; it
-// adds cloakroom's MCP server to Claude Code or Codex, for this user. The agent sees names, never values.
-const SHARE_PROMPT = "Set up this project's keys with cloakroom.";
-function setSharing(open) {
+// simple"; then, 15 Dec 2026: "use share - but let's be clear with messaging. share with AI can become something else",
+// and "use Connect". Share is the word for giving accounts to a person, so this slip says Connect.) A slip under the
+// plug: one line to paste into the agent. cloakroom's MCP server tells the agent the rest (cloakroom.py,
+// MCP_INSTRUCTIONS). Its Connect button shows only while an AI agent on this Mac cannot reach cloakroom yet; it adds
+// cloakroom's MCP server to Claude Code or Codex, for this user. The agent sees names, never values.
+const AGENT_PROMPT = "Set up this project's keys with cloakroom.";
+function setConnectOpen(open) {
   if (open && state.about) setAbout(false);
-  state.sharing = open;
-  renderShare();
+  state.connectOpen = open;
+  renderConnect();
 }
-async function renderShare() {
-  const box = $("#share");
-  $("#share-btn").setAttribute("aria-expanded", String(state.sharing));
-  box.hidden = !state.sharing;
-  if (!state.sharing) { box.replaceChildren(); return; }
+async function renderConnect() {
+  const box = $("#connect-slip");
+  $("#connect-btn").setAttribute("aria-expanded", String(state.connectOpen));
+  box.hidden = !state.connectOpen;
+  if (!state.connectOpen) { box.replaceChildren(); return; }
   const copyPrompt = el("button", { class: "icon", type: "button", "aria-label": "Copy the line", title: "Copy" }, icon("copy"));
-  copyPrompt.addEventListener("click", () => navigator.clipboard.writeText(SHARE_PROMPT)
+  copyPrompt.addEventListener("click", () => navigator.clipboard.writeText(AGENT_PROMPT)
     .then(() => { showCopied(copyPrompt); toast("Copied. Paste it to your AI agent."); }, () => toast("Could not copy. Try again.", true)));
   const connect = el("div", { class: "connect" });
   box.replaceChildren(
-    el("h2", { id: "share-title", text: "Securely share keys with AI" }),
+    el("h2", { id: "connect-title", text: "Connect an AI agent" }),
     connect,
     el("p", { class: "step", text: "In your project, say this to your AI agent:" }),
-    el("div", { class: "prompt" }, el("p", { text: SHARE_PROMPT }), copyPrompt),
+    el("div", { class: "prompt" }, el("p", { text: AGENT_PROMPT }), copyPrompt),
     el("p", { class: "fine", text: "It gets the names of your keys, never the values, and writes the names into the project's " +
       ".env file. The values reach the project only when it runs, after your Touch ID." }));
   layDown(box);
@@ -2253,7 +2256,7 @@ function paintConnect(box, r) {
 // me to update or auto update"). Only in cloakroom for Mac: the version running, what the quiet look at each open last
 // found, and Check for updates, which looks now. A newer version is installed for the next open; Restart opens it now.
 function setAbout(open) {
-  if (open && state.sharing) setSharing(false);
+  if (open && state.connectOpen) setConnectOpen(false);
   state.about = open;
   renderAbout();
 }
