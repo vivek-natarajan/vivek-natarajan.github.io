@@ -73,6 +73,21 @@ class SiteTest(unittest.TestCase):
         for name in PROJECTS:
             self.assertIn(f'href="{name}/"', home, f"the home page has no link to {name}/")
 
+    def test_the_home_window_locks_with_the_projects_own_buttons(self):
+        # cloakroom's window on the home page locks itself when the visitor reaches it. assets/site.js presses the lock
+        # and open buttons inside the preview and reads the class the preview's body has while it is locked. The
+        # preview is cloakroom's own build: if it renames one of these, the window just stays open, and nothing
+        # would say so.
+        home, script = HOME.read_text(), (HERE / "assets" / "site.js").read_text()
+        frames = re.findall(r'<div class="window mini"[^>]*\bdata-shuts\b[^>]*>\s*<iframe\b[^>]*\bsrc="([^"]+)"', home)
+        self.assertIn("cloakroom/live/", frames)
+        for name in ('"lock-btn"', '"open-btn"', '"locked"', ".mini[data-shuts]"):
+            self.assertIn(name, script)
+        for src in frames:
+            preview = (HERE / src / "index.html").read_text()
+            for name in ('id="lock-btn"', 'id="open-btn"', 'classList.add("locked")', 'classList.remove("locked")'):
+                self.assertIn(name, preview, f"{src} has no {name}")
+
     def test_a_project_page_frames_its_live_preview_and_links_to_it(self):
         for name in PROJECTS:
             page = (HERE / name / "index.html").read_text()

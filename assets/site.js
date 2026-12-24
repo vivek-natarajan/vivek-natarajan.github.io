@@ -1,5 +1,5 @@
-// Four small jobs. The pages work without this file: a miniature is then cut off, not scaled, no date shows, and a
-// note can run off the side of a narrow window.
+// Five small jobs. The pages work without this file: a miniature is then cut off, not scaled, and stays open, no date
+// shows, and a note can run off the side of a narrow window.
 
 const told = file => fetch(file, { cache: "no-store" }).then(answer => (answer.ok ? answer.json() : null)).catch(() => null);
 const day = text => /^\d{4}-\d{2}-\d{2}$/.test(text || "")
@@ -73,3 +73,48 @@ document.addEventListener("keydown", key => {
   shut();
   terms.forEach(term => { if (term.matches(":hover, :focus-within")) term.classList.add("hush"); });
 });
+
+// 5. A window on the home page with data-shuts locks itself once the whole window is in view (or fills the screen,
+//    when it is taller): the open app has been in view for 0.7 s after the visitor scrolled to it, or for 2.5 s if
+//    they have not scrolled (on most phones the whole window is in view from the start, and the page cannot scroll).
+//    It presses the lock button inside the frame, so the lock and its animation are the project's own. It opens again
+//    at the top with the window cut off, or once the window is half out of view. It locks at one press, as in the
+//    app, so it is not tied to the scroll bar. Someone who asks for less motion sees it open.
+for (const mini of document.querySelectorAll(".mini[data-shuts]")) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+  const frame = mini.querySelector("iframe");
+  const inside = () => { try { return frame.contentDocument; } catch (cannot) { return null; } };
+  let locked = false, calm = 0, timer = 0, seen = 0;    // seen: since when the open app has been in view
+  const wanted = () => {
+    const box = mini.getBoundingClientRect(), most = Math.min(box.height, innerHeight);
+    const shown = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(box.top, 0));
+    return shown >= most * .98 ? true : shown < most * .5 || scrollY <= 2 ? false : locked;
+  };
+  const later = ms => { clearTimeout(timer); timer = setTimeout(act, ms); };
+  const act = () => {
+    timer = 0;
+    const want = wanted();
+    if (want === locked) return;
+    const page = inside(), button = page && page.getElementById(want ? "lock-btn" : "open-btn");
+    const ready = button && !button.hidden && !button.disabled && page.body.classList.contains("locked") === locked
+      && performance.now() >= calm && !document.hidden;    // a hidden page would skip the animation
+    if (!ready) { seen = 0; return later(300); }
+    if (want) {
+      seen = seen || performance.now();
+      const left = seen + (scrollY <= 2 ? 2500 : 700) - performance.now();
+      if (left > 0) return later(left);
+    }
+    button.click();
+    locked = want;
+    seen = 0;
+    calm = performance.now() + 1400;                // one animation at a time
+  };
+  const look = () => {
+    const want = wanted();
+    if (want === locked) { clearTimeout(timer); timer = 0; seen = 0; }
+    else if (!timer || !want) later(0);
+  };
+  addEventListener("scroll", look, { passive: true });
+  addEventListener("resize", look);
+  look();
+}

@@ -2,7 +2,7 @@
 
 VK's personal site: small tools VK builds. Each project runs on its own page, so a visitor tries the real thing.
 
-- **Home** (`index.html`): one entry per project. The entry is a miniature of the project's real page, running, with a label beside it.
+- **Home** (`index.html`): one entry per project. The entry is a miniature of the project's real page, running, with a label beside it. cloakroom's window locks itself when the visitor reaches it: once the whole window is in view, it presses the app's own lock, and the app plays its own animation. On most phones the whole window is in view from the start, so it locks 2.5 s after the app opens. Back at the top, or with the window half out of view, it opens again. Someone who asks for less motion sees it open.
 - **A project** (`cloakroom/index.html`): the project's page at full size, working, and a few lines about it.
 - **A live preview** (`cloakroom/live/`): the project's own repository builds this folder and pushes it here. This site does not edit it. `cloakroom/live.json` holds the day the preview last changed.
 - **A download** (`cloakroom/download.json`): the project writes this file when it publishes something to download. It holds the version, date, size, checksum, the oldest macOS it runs on, and the link. The file to download is not in this folder: it is an asset of a release of this repository (`cloakroom-mac`), and a new one takes the place of the old one, so the link stays the same. Beside it is `cloakroom/download.json.sig`, the project's signature of that file. The cloakroom app on someone's Mac reads both to update itself, so the two files keep their names, their place and their six fields.
@@ -19,7 +19,7 @@ python3 -m unittest test_site                    # the checks
 
 There is no build step. The pages are plain HTML with one stylesheet and one small script in `assets/`.
 
-The checks fail when a link goes nowhere, when a page loads a script, style, font, picture or frame from another server, when the home page has no entry for a project folder, when a page has no footer, when a project's page does not link to the download that its `download.json` names, or when a `download.json` that installed apps update from no longer matches its signature.
+The checks fail when a link goes nowhere, when a page loads a script, style, font, picture or frame from another server, when the home page has no entry for a project folder, when a page has no footer, when a project's page does not link to the download that its `download.json` names, when a `download.json` that installed apps update from no longer matches its signature, or when the preview in a home window that locks itself no longer has the lock and open buttons the home page presses.
 
 ## How a preview updates itself
 
@@ -61,6 +61,7 @@ The words are VK's, in short lines. They say what a project does for the person 
 - [Signifiers without clutter](https://interfacelineage.com/signifiers-without-clutter): the underline is the one cue that a word opens something. No icon beside each word.
 - [Shared Element Transition](https://interfacelineage.com/shared-element-transition): the thing itself goes from its old place and size to its new ones, so nobody hunts for it on the new page. *Wrong when* it would hold someone up, so it is short; and for someone who asks for less motion, who gets a dissolve.
 - [Animate the cause](https://interfacelineage.com/animate-the-cause): only what is on both pages moves, and it moves to where it now is. Nothing else flies in for show.
+- [Animate the cause](https://interfacelineage.com/animate-the-cause) on the home window, not [Track one to one](https://interfacelineage.com/track-one-to-one): the window locks with the app's own lock button, so the padlock that locks it is what moves. It plays once, when the whole window is in view, and is not tied to the scroll bar: in the app a lock is one press, with nothing half-locked to show, and on most phones the page does not scroll at all. *Wrong when* the thing has steps in between that a visitor should see, like a slider: then let it follow the scroll one to one.
 - [Easter eggs are a gift](https://interfacelineage.com/easter-eggs-are-a-gift): the heart that beats under the pointer. It does no job and sits in the footer, away from anything a visitor must read.
 
 ## Status
@@ -70,3 +71,5 @@ The words are VK's, in short lines. They say what a project does for the person 
 3 Dec 2026: simpler words on both pages, links with notes, and a new footer, after VK read the live site. Then, from VK's next notes: the story of the name told in full, "protected by your fingerprint" in the tagline, and notes in two parts. Then: the footer reads "made with (a pixel heart) by vk", and a change of page carries the site's name, the project's name and its window across. Two faults found and mended on the way: hidden notes made the page scroll sideways on a phone, and the Tab key started inside the home page's miniature. Last: a place for a project's small pieces around its window was added and taken off the same day. VK wants them shown only when they are ready, and beside the window, not on it. 15 checks pass.
 
 4 Dec 2026: the install steps on the cloakroom page follow the new Mac app (version 2026.12.04.2030): the first press is Set up, the app opens in its own window, and it updates itself (about once a day, from Applications). A check now asks whether `download.json` still matches its signature, the question an installed app asks before it updates. 16 checks pass.
+
+24 Dec 2026: cloakroom's window on the home page locks itself when the visitor reaches it, with the app's own lock. VK left the choice open: it locks once the whole window is in view, not bit by bit with the scroll bar. On a phone, where the page does not scroll, it locks 2.5 s after the app opens. A check holds the names of the buttons it presses. Also: on a phone the download facts break between facts, never inside one. 17 checks pass.
