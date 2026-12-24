@@ -31,8 +31,11 @@ for (const stamp of document.querySelectorAll("[data-updated]")) {
 for (const facts of document.querySelectorAll("[data-download]")) {
   told(facts.dataset.download).then(file => {
     if (!file) return;
-    const more = [day(file.date), file.size > 0 ? (file.size / 1e6).toFixed(1) + " MB" : ""].filter(Boolean);
-    if (more.length) facts.textContent += " · " + more.join(" · ");
+    // A narrow window breaks the line between facts, never inside one ("3.7 MB", "4 Dec 2026"), and keeps each dot
+    // with the fact before it.
+    const more = [day(file.date), file.size > 0 ? (file.size / 1e6).toFixed(1) + " MB" : ""].filter(Boolean)
+      .map(fact => fact.replace(/ /g, "\u00a0"));
+    if (more.length) facts.textContent += "\u00a0· " + more.join("\u00a0· ");
     const sum = document.querySelector("[data-sha256]");
     if (sum && /^[0-9a-f]{64}$/.test(file.sha256 || "")) sum.textContent = "sha256 " + file.sha256;
   });

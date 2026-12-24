@@ -7,6 +7,9 @@ build and is checked by that project's own tests, not here.
 """
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,6 +19,12 @@ PROJECTS = sorted(p.parent.name for p in HERE.glob("*/index.html"))
 PAGES = [HOME, *(HERE / name / "index.html" for name in PROJECTS)]
 LINK = re.compile(r'\b(href|src)="([^"]*)"')
 OUTSIDE = re.compile(r"^(?:[a-z][a-z0-9+.-]*:)?//", re.I)
+# A project whose app updates itself: who signs its download.json, for what, and the public half of the release key.
+# The app on someone's Mac holds the same three, and installs only what that signature covers.
+SIGNED_BY = {
+    "cloakroom": ("cloakroom-release", "cloakroom-update",
+                  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKKtfwRZ5W2W9xO1vCT0SgkmbsWCONcigimRxjeNLU8Y"),
+}
 
 
 def file_for(page: Path, link: str) -> Path:
@@ -188,6 +197,8 @@ class SiteTest(unittest.TestCase):
             if not about.exists():
                 continue
             told = json.loads(about.read_text())
+            # The page and an installed app read these six names. The project may add a name, never change one.
+            self.assertLessEqual({"version", "date", "size", "sha256", "minimum_macos", "url"}, set(told), name)
             self.assertRegex(told["url"], r"^https://github\.com/vivek-natarajan/vivek-natarajan\.github\.io/releases/download/[\w.-]+/[\w.-]+\.dmg$")
             self.assertRegex(told["date"], r"^\d{4}-\d{2}-\d{2}$")
             self.assertRegex(told["sha256"], r"^[0-9a-f]{64}$")
@@ -199,6 +210,26 @@ class SiteTest(unittest.TestCase):
             self.assertIn('data-download="download.json"', page, name)
             self.assertIn("data-sha256", page, name)
 
+    def test_a_download_an_app_updates_from_is_still_signed(self):
+        # An app on someone's Mac reads <project>/download.json and download.json.sig, and installs only what the
+        # signature covers. If one of the two is moved, or download.json is changed by hand (also only its spacing),
+        # every installed app stops updating and nothing would say so. This asks the question the app asks.
+        tool = shutil.which("ssh-keygen")
+        for name in PROJECTS:
+            note, signature = HERE / name / "download.json", HERE / name / "download.json.sig"
+            if name not in SIGNED_BY:
+                self.assertFalse(signature.exists(), f"{name}: a signature, and no key in SIGNED_BY to check it with")
+                continue
+            self.assertTrue(note.is_file() and signature.is_file(), f"{name}: installed apps read both files here")
+            if not tool:
+                self.skipTest("no ssh-keygen on this computer")
+            signer, purpose, key = SIGNED_BY[name]
+            with tempfile.TemporaryDirectory() as folder:
+                signers = Path(folder) / "signers"
+                signers.write_text(f'{signer} namespaces="{purpose}" {key}\n')
+                asked = subprocess.run([tool, "-Y", "verify", "-f", str(signers), "-I", signer, "-n", purpose,
+                                        "-s", str(signature)], input=note.read_bytes(), capture_output=True)
+            self.assertEqual(asked.returncode, 0, f"{name}: download.json is not what its signature covers")
 
 if __name__ == "__main__":
     unittest.main()

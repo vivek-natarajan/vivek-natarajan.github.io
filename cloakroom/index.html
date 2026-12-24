@@ -39,7 +39,7 @@
         <div>
           <p>add your keys by hand, or let it find the ones sitting in <span class="term"><a href="https://support.apple.com/guide/notes/welcome/mac" target="_blank" rel="noopener" aria-describedby="note-notes">Apple Notes</a><span class="note" id="note-notes" role="tooltip">the Notes app that comes with your Mac<span class="use">cloakroom can look through your notes for keys - on your Mac only, nothing is sent anywhere</span><span class="to">support.apple.com ↗</span></span></span></p>
           <p>each one is encrypted with <span class="term"><a href="https://age-encryption.org" target="_blank" rel="noopener" aria-describedby="note-age">age</a><span class="note" id="note-age" role="tooltip">a small open-source tool that encrypts files<span class="use">cloakroom uses it to lock every key and password you add</span><span class="to">age-encryption.org ↗</span></span></span> - the key that opens them never leaves your Mac's <span class="term"><a href="https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web" target="_blank" rel="noopener" aria-describedby="note-enclave">Secure Enclave</a><span class="note" id="note-enclave" role="tooltip">a sealed part of your Mac's chip - what is kept there cannot be copied out<span class="use">cloakroom keeps the key to your vault there</span><span class="to">support.apple.com ↗</span></span></span></p>
-          <p><span class="term"><a href="https://support.apple.com/guide/mac-help/use-touch-id-mchl16fbf90a/mac" target="_blank" rel="noopener" aria-describedby="note-touch">Touch ID</a><span class="note" id="note-touch" role="tooltip">the fingerprint sensor on your Mac<span class="use">cloakroom asks for it to open your vault - your Mac password works too</span><span class="to">support.apple.com ↗</span></span></span> opens the vault - close the page and it locks again</p>
+          <p><span class="term"><a href="https://support.apple.com/guide/mac-help/use-touch-id-mchl16fbf90a/mac" target="_blank" rel="noopener" aria-describedby="note-touch">Touch ID</a><span class="note" id="note-touch" role="tooltip">the fingerprint sensor on your Mac<span class="use">cloakroom asks for it to open your vault - your Mac password works too</span><span class="to">support.apple.com ↗</span></span></span> opens the vault - close it and it locks again</p>
         </div>
       </div>
       <div class="row">
@@ -67,11 +67,13 @@
             <li>open cloakroom - macOS says it cannot verify the app, press Done</li>
             <li>open System Settings, go to <span class="term"><a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac" target="_blank" rel="noopener" aria-describedby="note-anyway">Privacy &amp; Security</a><span class="note" id="note-anyway" role="tooltip">Apple's guide to opening an app that Apple has not checked<span class="use">cloakroom is not signed with Apple yet, so your Mac asks once</span><span class="to">support.apple.com ↗</span></span></span> and press Open Anyway</li>
             <li>open cloakroom again - if macOS offers the command line developer tools, accept, then open it once more</li>
-            <li>press Make my vault - it shows a recovery key: move that file off your Mac, then delete it there</li>
-            <li>the page opens in your browser - press Open with Touch ID</li>
+            <li>press Set up - it makes your vault and shows a recovery key: print it or copy it to a USB stick, then delete it from your Mac</li>
+            <li>cloakroom opens in its own window - press Open with Touch ID</li>
           </ol>
           <p>steps 2 and 3 are there because it is not signed with Apple yet</p>
-          <p>no automatic updates yet - download it again and drag it over the old one, your vault stays</p>
+          <p>it updates itself - about once a day when you open it, it looks for a newer version and takes only one I have signed</p>
+          <p>keep it in Applications for that - the new one runs the next time you open it, and your vault stays</p>
+          <p>downloaded it on 4 Dec or before? download it once more - the first version cannot update itself</p>
           <p class="sum" data-sha256></p>
         </div>
       </div>
